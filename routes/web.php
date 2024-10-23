@@ -22,6 +22,10 @@ Route::middleware('auth')->group(function () {
 Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::get("/", [ProjectController::class, 'index'])->name("project.index");
     Route::post("/", [ProjectController::class, 'create'])->name("project.create");
+
+    Route::prefix("/{id}")->group(function () {
+        Route::get("/", [ProjectController::class, 'show'])->name("project.show");
+    });
 });
 
 require __DIR__.'/auth.php';

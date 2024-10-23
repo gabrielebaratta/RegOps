@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
+            {{ __('Projects') }}
         </h2>
     </x-slot>
 
@@ -15,7 +15,7 @@
                 <div class="max-w-xl">
                     @forelse ($user->project()->get() as $project)
                         <div class="p-4 border-b-2 border-blue-950">
-                            <a href="">{{$project->name }}</a>
+                            <a href="{{ route('project.show', ['id' => $project->id]) }}">{{$project->name }}</a>
                             <p class="mt-1 text-sm text-gray-600">
                                 {{ $project->description }}
                             </p>

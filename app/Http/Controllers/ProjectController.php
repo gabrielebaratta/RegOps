@@ -52,9 +52,11 @@ class ProjectController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Project $project)
+    public function show(Request $request): View
     {
-        //
+        return view('projects.project-show', [
+            'project' => $request->user()->project()->findOrFail($request->id)
+        ]);
     }
 
     /**

@@ -15,7 +15,7 @@ class Project extends Model
         'user_id'
     ];
 
-    public function systems(): HasMany
+    public function system(): HasMany
     {
         return $this->hasMany(System::class); // Un Progetto ha molti System
     }
