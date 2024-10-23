@@ -14,7 +14,7 @@ class System extends Model
         'combination_with_other_products',
         'product_lifetime',
         'system_requirements',
-        'avoiding_common_software_defects_based_on_selected_programming_technology',
+        'avoid_common_software_defects',
         'configuration_management_and_version_control',
         'documentation_activities',
         'implementation_verification_activities',
@@ -29,7 +29,7 @@ class System extends Model
         return $this->belongsTo(Project::class); // Un System appartiene a un Progetto
     }
 
-    public function programmingLanguages(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function programmingLanguage(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(ProgrammingLanguage::class);
     }

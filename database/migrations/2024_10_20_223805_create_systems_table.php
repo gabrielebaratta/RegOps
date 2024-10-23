@@ -18,7 +18,7 @@ return new class extends Migration
             $table->mediumText("combination_with_other_products")->charset("utf8mb4")->collation("utf8mb4_general_ci");
             $table->mediumText("product_lifetime")->charset("utf8mb4")->collation("utf8mb4_general_ci");
             $table->mediumText("system_requirements")->charset("utf8mb4")->collation("utf8mb4_general_ci");
-            $table->mediumText("avoiding_common_software_defects_based_on_selected_programming_technology")->charset("utf8mb4")->collation("utf8mb4_general_ci");
+            $table->mediumText("avoid_common_software_defects")->charset("utf8mb4")->collation("utf8mb4_general_ci");
             $table->mediumText("configuration_management_and_version_control")->charset("utf8mb4")->collation("utf8mb4_general_ci");
             $table->mediumText("documentation_activities")->charset("utf8mb4")->collation("utf8mb4_general_ci");
             $table->mediumText("implementation_verification_activities")->charset("utf8mb4")->collation("utf8mb4_general_ci");

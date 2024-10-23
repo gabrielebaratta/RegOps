@@ -4,24 +4,41 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\System;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        //
+        return view('projects.project-index', [
+            'user' => $request->user(),
+        ]);
     }
+
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request): RedirectResponse
     {
-        //
+        $request->validate([
+            'name' => 'required|string|min:3',
+            'description' => 'required|string|max:700',
+        ]);
+
+        $project = new Project();
+        $project->name = $request->input("name");
+        $project->description = $request->input("description");
+        $project->user_id = $request->user()->id;
+        $project->save();
+
+        return Redirect::route('project.index')->with('status', 'project-creation');
     }
 
     /**

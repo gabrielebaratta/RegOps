@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->tinyText("name")->nullable(false);
             $table->text("description")->nullable(false);
+            $table->unsignedBigInteger('user_id'); // Aggiungi la colonna per la chiave esterna
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade'); // Chiave esterna
             $table->timestamps();
         });
     }
