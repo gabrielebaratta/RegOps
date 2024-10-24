@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SystemController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,6 +26,11 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
 
     Route::prefix("/{id}")->group(function () {
         Route::get("/", [ProjectController::class, 'show'])->name("project.show");
+
+        Route::prefix("/system/")->group(function () {
+            Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show"); //TODO systemCOntroller show
+            Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
+        });
     });
 });
 
