@@ -20,6 +20,11 @@ class Project extends Model
         return $this->hasMany(System::class); // Un Progetto ha molti System
     }
 
+    public function team(): HasMany
+    {
+        return $this->hasMany(Team::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

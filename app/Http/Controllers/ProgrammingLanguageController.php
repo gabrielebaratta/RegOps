@@ -28,7 +28,34 @@ class ProgrammingLanguageController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $projectId = $request->input("project_id");
+
+        $request->validate([
+            'name.*' => 'nullable|string|max:255',
+            'description.*' => 'nullable|string',
+            'version.*' => 'nullable|string|max:255',
+        ]);
+
+        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+        $system->programmingLanguage()->delete();
+
+        if (empty($request->name)) {
+            return redirect()->route('project.show', $projectId)
+                ->with('info', 'No programming languages were added.');
+        }
+
+        foreach ($request->name as $index => $name) {
+            if (!empty($name)) {
+                $system->programmingLanguage()->create([
+                    'name' => $name,
+                    'description' => $request->description[$index] ?? null,
+                    'version' => $request->version[$index] ?? null,
+                ]);
+            }
+        }
+
+        return redirect()->route('project.show', $projectId)
+            ->with('success', 'Programming languages saved successfully.');
     }
 
     /**

@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\DesignPhaseController;
+use App\Http\Controllers\DevelopmentSoftwareController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgrammingLanguageController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SystemController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,9 +30,13 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
 
     Route::prefix("/{id}")->group(function () {
         Route::get("/", [ProjectController::class, 'show'])->name("project.show");
+        Route::post("/team/", [TeamController::class, 'store'])->name("project.team.store");
+        Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");
+        Route::post("/programming-languages/", [ProgrammingLanguageController::class, 'store'])->name("project.programming-languages.store");
+        Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
 
         Route::prefix("/system/")->group(function () {
-            Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show"); //TODO systemCOntroller show
+            //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show"); //TODO systemCOntroller show
             Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
         });
     });

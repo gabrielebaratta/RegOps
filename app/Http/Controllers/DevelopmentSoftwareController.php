@@ -28,8 +28,35 @@ class DevelopmentSoftwareController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $projectId = $request->input("project_id");
+
+        $request->validate([
+            'name.*' => 'nullable|string|max:255',
+            'version.*' => 'nullable|string|max:255',
+            'description.*' => 'nullable|string',
+        ]);
+
+        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+
+        $system->developmentSOftware()->delete();
+
+        if (empty($request->name)) {
+            return redirect()->route('project.show', $projectId)
+                ->with('info', 'No developing software were added.');
+        }
+
+        foreach ($request->name as $index => $name) {
+            $system->developmentSOftware()->create([
+                'name' => $name,
+                'version' => $request->version[$index],
+                'description' => $request->description[$index],
+            ]);
+        }
+
+        return redirect()->route('project.show', $projectId)
+            ->with('success', 'Developing software saved successfully.');
     }
+
 
     /**
      * Display the specified resource.

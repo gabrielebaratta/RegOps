@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DesignPhase;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class DesignPhaseController extends Controller
@@ -26,10 +27,38 @@ class DesignPhaseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $projectId = $request->input("project_id");
+
+        $request->validate([
+            'title.*' => 'nullable|string|max:255',
+            'description.*' => 'nullable|string',
+            'review_method.*' => 'nullable|string',
+            'estimated_completion_date.*' => 'nullable|date',
+        ]);
+
+        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+        $system->designPhase()->delete();
+
+        if (empty($request->name)) {
+            return redirect()->route('project.show', $projectId)
+                ->with('info', 'No design phases were added.');
+        }
+
+        foreach ($request->title as $index => $title) {
+            $system->designPhase()->create([
+                'title' => $title,
+                'description' => $request->description[$index],
+                'review_method' => $request->review_method[$index],
+                'estimated_completion_date' => $request->estimated_completion_date[$index],
+            ]);
+        }
+
+        return redirect()->route('project.show', $projectId)
+            ->with('success', 'Design phases saved successfully.');
     }
+
 
     /**
      * Display the specified resource.
