@@ -95,7 +95,7 @@
     </tbody>
 </table>
 
-<h4 style="font-size: 14px; margin-top: 2px; font-weight: bold">Development Software</h4>
+<h4 style="font-size: 14px; margin-top: 12px; font-weight: bold">Development Software</h4>
 <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
     <thead>
     <tr>
