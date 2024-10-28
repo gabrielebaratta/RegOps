@@ -72,7 +72,7 @@
 
                         <div class="p-4 bg-white shadow sm:rounded-lg mt-4">
                         <h2 class="text-2xl">{{__("Used Programming Languages")}}</h2>
-
+                            <p class="py-2">{{__("List the languages you’ll be using, including compiler and language versions")}}</p>
                         <x-collapsible>
                             <x-slot name="button">
                                 <h2 class="font-bold text-lg">
@@ -85,7 +85,7 @@
 
                         <div class="p-4 bg-white shadow sm:rounded-lg mt-4">
                         <h2 class="text-2xl">{{__("Used Development Software")}}</h2>
-
+                            <p class="py-2">{{__("List software used to support development, e.g., IDEs")}}</p>
                         <x-collapsible>
                             <x-slot name="button">
                                 <h2 class="font-bold text-lg">

@@ -6,8 +6,10 @@ use App\Models\Project;
 use App\Models\System;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ProjectController extends Controller
 {
@@ -83,7 +85,13 @@ class ProjectController extends Controller
         //
     }
 
+    public function print($id): Response
+    {
 
+
+        $pdf = Pdf::loadView('pdf-template.Software-Development-Maintenance-Plan', ['project' => Project::findOrFail($id)]);
+        return $pdf->download('invoice.pdf');
+    }
 
 
 

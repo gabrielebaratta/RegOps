@@ -7,6 +7,7 @@ use App\Http\Controllers\ProgrammingLanguageController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\TeamController;
+use App\Models\Project;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -36,9 +37,18 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
         Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
 
         Route::prefix("/system/")->group(function () {
-            //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show"); //TODO systemCOntroller show
+            //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show");
             Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
         });
+
+        //TODO genera pdf prova; Reimpostare i link
+        Route::prefix("/pdf")->group(function () {
+            Route::get("/a", [ProjectController::class, 'print'])->name("project.print");
+            Route::get("/", function ($id){
+                return view("pdf-template.Software-Development-Maintenance-Plan", ['project' => Project::findOrFail($id)]);
+            });
+        });
+
     });
 });
 

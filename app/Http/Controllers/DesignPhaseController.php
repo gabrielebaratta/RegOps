@@ -41,7 +41,7 @@ class DesignPhaseController extends Controller
         $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
         $system->designPhase()->delete();
 
-        if (empty($request->name)) {
+        if (empty($request->title)) {
             return redirect()->route('project.show', $projectId)
                 ->with('info', 'No design phases were added.');
         }
