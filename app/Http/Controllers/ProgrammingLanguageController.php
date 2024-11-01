@@ -29,6 +29,7 @@ class ProgrammingLanguageController extends Controller
     public function store(Request $request)
     {
         $projectId = $request->input("project_id");
+        $versionId = $request->input("version_id");
 
         $request->validate([
             'name.*' => 'nullable|string|max:255',
@@ -36,11 +37,11 @@ class ProgrammingLanguageController extends Controller
             'version.*' => 'nullable|string|max:255',
         ]);
 
-        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+        $system = $request->user()->project()->findOrFail($projectId)->system()->where('version_id', $versionId)->latest()->first();;
         $system->programmingLanguage()->delete();
 
         if (empty($request->name)) {
-            return redirect()->route('project.show', $projectId)
+            return redirect()->route('project.show', [$projectId, $versionId])
                 ->with('info', 'No programming languages were added.');
         }
 
@@ -54,7 +55,7 @@ class ProgrammingLanguageController extends Controller
             }
         }
 
-        return redirect()->route('project.show', $projectId)
+        return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Programming languages saved successfully.');
     }
 

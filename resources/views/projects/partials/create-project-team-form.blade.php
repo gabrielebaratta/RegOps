@@ -1,6 +1,7 @@
 <form method="POST" action="{{ route('project.team.store', [$project->id]) }}">
     @csrf
     <input type="hidden" name="project_id" value="{{ $project->id }}">
+    <input type="hidden" name="versionId" id="projectId" value="{{is_null($version)? $project->version()->latest()->first()->id : $version}}">
 
     <div id="teamContainer">
         <!-- Loop per i membri del team esistenti -->

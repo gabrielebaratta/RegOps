@@ -1,6 +1,7 @@
-<form method="POST" action="{{ route('project.programming-languages.store', [$project->id]) }}">
+<form method="POST" action="{{ route('project.programming-languages.store', [$project->id, $version->id]) }}">
     @csrf
     <input type="hidden" name="project_id" value="{{ $project->id }}">
+    <input type="hidden" name="version_id" id="version_id" value="{{is_null($version)? $project->version()->latest()->first()->id : $version->id}}">
     <div id="programmingLanguagesContainer">
         @forelse ($project->system()->latest()->first()->programmingLanguage()->get() as $index => $language)
             <div class="programming-language-entry p-4 bg-gray-100 rounded-lg mb-4 shadow-sm border border-gray-200">

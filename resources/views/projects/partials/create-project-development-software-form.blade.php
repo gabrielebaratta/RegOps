@@ -1,6 +1,7 @@
-<form method="POST" action="{{ route('project.development-software.store', [$project->id]) }}">
+<form method="POST" action="{{ route('project.development-software.store', [$project->id, $version->id]) }}">
     @csrf
     <input type="hidden" name="project_id" value="{{ $project->id }}">
+    <input type="hidden" name="version_id" id="version_id" value="{{is_null($version)? $project->version()->latest()->first()->id : $version->id}}">
 
     <div id="developingSoftwareContainer">
         @forelse ($project->system()->latest()->first()->developmentSoftware()->get() as $index => $software)

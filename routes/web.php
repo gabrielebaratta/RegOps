@@ -30,25 +30,27 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::post("/", [ProjectController::class, 'create'])->name("project.create");
 
     Route::prefix("/{id}")->group(function () {
-        Route::get("/", [ProjectController::class, 'show'])->name("project.show");
         Route::post("/team/", [TeamController::class, 'store'])->name("project.team.store");
-        Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");
-        Route::post("/programming-languages/", [ProgrammingLanguageController::class, 'store'])->name("project.programming-languages.store");
-        Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
+        Route::prefix("/{version?}")->group(function () {
+            Route::get("/", [ProjectController::class, 'show'])->name("project.show");
+            Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");
+            Route::post("/programming-languages/", [ProgrammingLanguageController::class, 'store'])->name("project.programming-languages.store");
+            Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
 
-        Route::prefix("/system/")->group(function () {
-            //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show");
-            Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
-        });
-
-        //TODO genera pdf prova; Reimpostare i link
-        Route::prefix("/pdf")->group(function () {
-            Route::get("/a", [ProjectController::class, 'print'])->name("project.print");
-            Route::get("/", function ($id){
-                return view("pdf-template.Software-Development-Maintenance-Plan", ['project' => Project::findOrFail($id)]);
+            Route::prefix("/system/")->group(function () {
+                //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show");
+                Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
             });
-        });
 
+            //TODO genera pdf prova; Reimpostare i link
+            Route::prefix("/pdf")->group(function () {
+                Route::get("/a", [ProjectController::class, 'print'])->name("project.print");
+                Route::get("/", function ($id){
+                    return view("pdf-template.Software-Development-Maintenance-Plan", ['project' => Project::findOrFail($id)]);
+                });
+            });
+
+        });
     });
 });
 

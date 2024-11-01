@@ -22,6 +22,7 @@ class System extends Model
         'validation_activities',
         'maintenance_activities',
         'project_id',  // Chiave esterna
+        'version_id'
     ];
 
     public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo

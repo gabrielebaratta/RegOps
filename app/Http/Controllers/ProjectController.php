@@ -40,6 +40,10 @@ class ProjectController extends Controller
         $project->user_id = $request->user()->id;
         $project->save();
 
+        $project->version()->create([
+            'name' => '1.0.0.0'
+        ]);
+
         return Redirect::route('project.index')->with('status', 'project-creation');
     }
 
@@ -54,10 +58,14 @@ class ProjectController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): View
+    public function show(Request $request, $version = null): View
     {
+        $project = $request->user()->project()->findOrFail($request->id);
+        if(!is_null($version))
+            $version = $project->version()->findOrFail($version);
         return view('projects.project-show', [
-            'project' => $request->user()->project()->findOrFail($request->id)
+            'project' => $project,
+            'version' => $version
         ]);
     }
 

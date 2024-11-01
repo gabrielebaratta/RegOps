@@ -33,7 +33,8 @@ class SystemController extends Controller
     {
 
 
-        $projectId = $request->input("projectId");
+        $projectId = $request->input("project_id");
+        $versionId = $request->input("version_id");
         $project = Project::findOrFail($projectId);
 
         $validatedData = $request->validate([
@@ -51,7 +52,7 @@ class SystemController extends Controller
             'maintenance_activities' => 'required|string',
         ]);
 
-        $latestSystem = $project->system()->latest()->first();
+        $latestSystem = $project->system()->where('version_id', $versionId)->latest()->first();
 
         if ($latestSystem) {
             // Update the latest system
@@ -59,11 +60,12 @@ class SystemController extends Controller
         } else {
             // Create a new system
             $system = $project->system()->create($validatedData);
-            $system->project_id = $request->input("projectId");
+            $system->project_id = $projectId;
+            $system->version_id = $versionId;
             $system->save();
         }
 
-        return redirect()->route('project.show', $project->id)
+        return redirect()->route('project.show', [$project->id, $versionId])
             ->with('success', 'System information saved successfully.');
     }
 

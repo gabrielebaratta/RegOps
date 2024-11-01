@@ -30,6 +30,7 @@ class TeamController extends Controller
     public function store(Request $request)
     {
         $projectId = $request->input("project_id");
+        $versionId = $request->input("version_id");
 
         $request->validate([
             'name.*' => 'nullable|string|max:255', // Consentire l'input vuoto
@@ -44,7 +45,7 @@ class TeamController extends Controller
 
         // Controlla se ci sono membri da aggiungere
         if (empty($request->name)) {
-            return redirect()->route('project.show', $projectId)
+            return redirect()->route('project.show', $projectId, $versionId)
                 ->with('info', 'No team members were added.'); // Messaggio informativo
         }
 
@@ -60,7 +61,7 @@ class TeamController extends Controller
             }
         }
 
-        return redirect()->route('project.show', $projectId)
+        return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Team members saved successfully.');
     }
 

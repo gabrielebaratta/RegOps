@@ -29,6 +29,7 @@ class DevelopmentSoftwareController extends Controller
     public function store(Request $request)
     {
         $projectId = $request->input("project_id");
+        $versionId = $request->input("version_id");
 
         $request->validate([
             'name.*' => 'nullable|string|max:255',
@@ -36,12 +37,12 @@ class DevelopmentSoftwareController extends Controller
             'description.*' => 'nullable|string',
         ]);
 
-        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+        $system = $request->user()->project()->findOrFail($projectId)->system()->where('version_id', $versionId)->latest()->first();;
 
         $system->developmentSOftware()->delete();
 
         if (empty($request->name)) {
-            return redirect()->route('project.show', $projectId)
+            return redirect()->route('project.show', [$projectId, $versionId])
                 ->with('info', 'No developing software were added.');
         }
 
@@ -53,7 +54,7 @@ class DevelopmentSoftwareController extends Controller
             ]);
         }
 
-        return redirect()->route('project.show', $projectId)
+        return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Developing software saved successfully.');
     }
 

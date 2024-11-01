@@ -30,6 +30,7 @@ class DesignPhaseController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $projectId = $request->input("project_id");
+        $versionId = $request->input("version_id");
 
         $request->validate([
             'title.*' => 'nullable|string|max:255',
@@ -38,11 +39,11 @@ class DesignPhaseController extends Controller
             'estimated_completion_date.*' => 'nullable|date',
         ]);
 
-        $system = $request->user()->project()->findOrFail($projectId)->system()->latest()->first();
+        $system = $request->user()->project()->findOrFail($projectId)->system()->where('version_id', $versionId)->latest()->first();;
         $system->designPhase()->delete();
 
         if (empty($request->title)) {
-            return redirect()->route('project.show', $projectId)
+            return redirect()->route('project.show', [$projectId, $versionId])
                 ->with('info', 'No design phases were added.');
         }
 
@@ -55,7 +56,7 @@ class DesignPhaseController extends Controller
             ]);
         }
 
-        return redirect()->route('project.show', $projectId)
+        return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Design phases saved successfully.');
     }
 

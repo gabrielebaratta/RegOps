@@ -1,4 +1,4 @@
-    <form method="POST" action="{{ route('project.system.store', $project->id) }}">
+    <form method="POST" action="{{ route('project.system.store', [$project->id, $version->id]) }}">
         @csrf
 
         @php
@@ -90,7 +90,8 @@
             <x-input-error :messages="$errors->get('maintenance_activities')" class="mt-2" />
         </div>
 
-        <input type="hidden" name="projectId" id="projectId" value="{{$project->id}}">
+        <input type="hidden" name="project_id" id="project_id" value="{{$project->id}}">
+        <input type="hidden" name="version_id" id="version_id" value="{{is_null($version)? $project->version()->latest()->first()->id : $version->id}}">
 
         <!-- Submit Button -->
         <div class="flex items-center justify-end mt-4">
