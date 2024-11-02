@@ -30,12 +30,15 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::post("/", [ProjectController::class, 'create'])->name("project.create");
 
     Route::prefix("/{id}")->group(function () {
-        Route::post("/team/", [TeamController::class, 'store'])->name("project.team.store");
+        Route::post("/team", [TeamController::class, 'store'])->name("project.team.store");
+        Route::get("/git", [ProjectController::class, 'gitShow'])->name("project.git");
         Route::prefix("/{version?}")->group(function () {
             Route::get("/", [ProjectController::class, 'show'])->name("project.show");
             Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");
             Route::post("/programming-languages/", [ProgrammingLanguageController::class, 'store'])->name("project.programming-languages.store");
             Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
+
+
 
             Route::prefix("/system/")->group(function () {
                 //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show");

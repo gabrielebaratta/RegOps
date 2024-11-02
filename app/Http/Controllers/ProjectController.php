@@ -10,6 +10,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class ProjectController extends Controller
 {
@@ -101,6 +105,20 @@ class ProjectController extends Controller
         return $pdf->download('invoice.pdf');
     }
 
+    public function gitShow(Request $request, $id, $version = null)
+    {
+        $user = $request->user();
+        $project = $user->project()->findOrFail($id);
+        $project_token = $user->tokens()->where('name', $project->name)->first();
+        if(!$project_token)
+            $project_token = $request->user()->createToken($project->name);
+        if(!is_null($version))
+            $version = $project->version()->findOrFail($version);
+        else
+            $version = $project->version()->latest()->first();
+
+        return view('projects.project-git-variables', ['project' => $project, 'project_token' => $project_token->token, 'version' => $version]);
+    }
 
 
 
