@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('tests', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('requirement_id')->nullable();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->enum('status', ['pending', 'running', 'failed', 'passed'])->default('pending');
+            $table->text('result')->nullable();
+            $table->foreign('requirement_id')->references('id')->on('requirements')->onDelete('cascade');
             $table->timestamps();
         });
     }
