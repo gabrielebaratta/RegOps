@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Project extends Model
 {
@@ -20,6 +21,11 @@ class Project extends Model
         return $this->hasMany(System::class); // Un Progetto ha molti System
     }
 
+    public function pullRequest(): HasMany
+    {
+        return $this->hasMany(PullRequest::class);
+    }
+
     public function team(): HasMany
     {
         return $this->hasMany(Team::class);
@@ -33,5 +39,20 @@ class Project extends Model
     public function version(): HasMany
     {
         return $this->hasMany(Version::class);
+    }
+
+    public function requirement(): HasManyThrough
+    {
+        return $this->hasManyThrough(Requirement::class, Version::class);
+    }
+
+    public function test(): HasManyThrough
+    {
+        return $this->hasManyThrough(Test::class, Version::class);
+    }
+
+    public function hazard(): HasManyThrough
+    {
+        return $this->hasManyThrough(Hazard::class, Version::class);
     }
 }

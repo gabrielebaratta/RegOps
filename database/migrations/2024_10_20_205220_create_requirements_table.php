@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('requirements', function (Blueprint $table) {
             $table->id();
+            $table->tinyText("name")->nullable(false);
+            $table->tinyText("file_path")->nullable(false);
+            $table->text("description")->nullable();
+            $table->integer("progressive_id")->nullable(false)->default(0);
+            $table->string('type');
+            $table->boolean('active')->default(true);
             $table->timestamps();
         });
     }

@@ -109,15 +109,30 @@ class ProjectController extends Controller
     {
         $user = $request->user();
         $project = $user->project()->findOrFail($id);
-        $project_token = $user->tokens()->where('name', $project->name)->first();
-        if(!$project_token)
-            $project_token = $request->user()->createToken($project->name);
+
         if(!is_null($version))
             $version = $project->version()->findOrFail($version);
         else
             $version = $project->version()->latest()->first();
 
-        return view('projects.project-git-variables', ['project' => $project, 'project_token' => $project_token->token, 'version' => $version]);
+        return view('projects.project-git-variables', ['project' => $project, 'project_token' => null, 'version' => $version]);
+    }
+
+    public function generateToken(Request $request, $id, $version = null)
+    {
+        $user = $request->user();
+        $project = $user->project()->findOrFail($id);
+
+        if(!is_null($version))
+            $version = $project->version()->findOrFail($version);
+        else
+            $version = $project->version()->latest()->first();
+
+        $user->tokens()->where('name', $project->name)->delete();
+        $project_token = $user->createToken($project->name)->plainTextToken;
+
+        return view('projects.project-git-variables', ['project' => $project, 'project_token' => $project_token, 'version' => $version]);
+
     }
 
 

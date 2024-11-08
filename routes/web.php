@@ -32,6 +32,7 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::prefix("/{id}")->group(function () {
         Route::post("/team", [TeamController::class, 'store'])->name("project.team.store");
         Route::get("/git", [ProjectController::class, 'gitShow'])->name("project.git");
+        Route::get("/git/token", [ProjectController::class, 'generateToken'])->name("project.git.token");
         Route::prefix("/{version?}")->group(function () {
             Route::get("/", [ProjectController::class, 'show'])->name("project.show");
             Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");

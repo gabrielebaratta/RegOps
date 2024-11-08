@@ -15,9 +15,12 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('requirement_id')->nullable();
             $table->string('name');
+            $table->string('type')->nullable();
+            $table->tinyText("file_path")->nullable(false);
             $table->text('description')->nullable();
             $table->enum('status', ['pending', 'running', 'failed', 'passed'])->default('pending');
             $table->text('result')->nullable();
+            $table->integer("progressive_id")->nullable(false)->default(0);
             $table->foreign('requirement_id')->references('id')->on('requirements')->onDelete('cascade');
             $table->timestamps();
         });

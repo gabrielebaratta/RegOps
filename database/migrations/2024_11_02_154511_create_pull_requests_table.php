@@ -14,10 +14,13 @@ return new class extends Migration
         Schema::create('pull_requests', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('requirement_id')->nullable();
+            $table->unsignedBigInteger('version_id')->nullable(false);
             $table->string('title');
+            $table->integer('external_id');
             $table->text('description')->nullable();
             $table->enum('status', ['pending', 'approved', 'merged'])->default('pending');
             $table->foreign('requirement_id')->references('id')->on('requirements')->onDelete('cascade');
+            $table->foreign('version_id')->references('id')->on('versions')->onDelete('cascade');
             $table->timestamps();
         });
     }
