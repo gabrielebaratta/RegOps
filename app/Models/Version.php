@@ -18,7 +18,7 @@ class Version extends Model
         return $this->belongsTo(Project::class);
     }
 
-    public function test(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function test(): HasMany
     {
         return $this->hasMany(Test::class);
     }

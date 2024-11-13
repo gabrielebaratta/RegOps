@@ -5,8 +5,12 @@ use App\Http\Controllers\DevelopmentSoftwareController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgrammingLanguageController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PullRequestController;
+use App\Http\Controllers\RequirementController;
+use App\Http\Controllers\SoftwareSystemController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TestController;
 use App\Models\Project;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +36,8 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::prefix("/{id}")->group(function () {
         Route::post("/team", [TeamController::class, 'store'])->name("project.team.store");
         Route::get("/git", [ProjectController::class, 'gitShow'])->name("project.git");
+        Route::get("/software_system", [SoftwareSystemController::class, 'index'])->name("project.software.system");
+        Route::post("/software_system", [SoftwareSystemController::class, 'store'])->name("project.software.system.store");
         Route::get("/git/token", [ProjectController::class, 'generateToken'])->name("project.git.token");
         Route::prefix("/{version?}")->group(function () {
             Route::get("/", [ProjectController::class, 'show'])->name("project.show");
@@ -39,7 +45,18 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
             Route::post("/programming-languages/", [ProgrammingLanguageController::class, 'store'])->name("project.programming-languages.store");
             Route::post("/development_software/", [DevelopmentSoftwareController::class, 'store'])->name("project.development-software.store");
 
+            Route::get("/tests/", [TestController::class, 'index'])->name("project.test.index");
+            Route::get("/tests/{testId}", [TestController::class, 'show'])->name("project.test.show");
+            Route::post("/tests/{testId}", [TestController::class, 'update'])->name("project.test.update");
 
+            Route::get("/pull_request/{pullRequestId}", [PullRequestController::class, 'show'])->name("project.pullRequest.approve");
+            Route::get("/pull_request/", [PullRequestController::class, 'index'])->name("project.pullRequest.index");
+
+            Route::get("/requirement/", [RequirementController::class, 'index'])->name("project.requirement.index");
+            Route::get("/requirement/{requirementId}", [RequirementController::class, 'show'])->name("project.requirement.show");
+            Route::post("/requirement/{requirementId}", [RequirementController::class, 'update'])->name("project.requirement.update");
+
+            Route::get("/audit/", [ProjectController::class, 'audit'])->name("project.audit");
 
             Route::prefix("/system/")->group(function () {
                 //Route::get("/{systemId}", [SystemController::class, 'show'])->name("project.system.show");

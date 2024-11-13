@@ -1,11 +1,49 @@
 <div class="p-4 mb-4 bg-white shadow sm:rounded-lg">
-    <h2 class="text-2xl">{{$project->name}}</h2>
-    <div class="ml-1">
-        <p class="my-2">Selected version: {{$version->name}}</p>
-        <a class="text-blue-500 hover:text-blue-700 font-semibold" href="{{route('project.git', [$project->id])}}"><p>Get GIT variables</p></a>
+    <h2 class="text-2xl mb-2">{{$project->name}}</h2>
+    <div class="w-full block">
+        <x-elemento-nav href="#" color="text-blue-800">
+            Selected version: {{$version->name}}
+        </x-elemento-nav>
+        <x-elemento-nav href="{{route('project.software.system', [$project->id])}}" color="text-blue-800">
+            Software System
+        </x-elemento-nav>
+        <x-elemento-nav href="{{route('project.git', [$project->id])}}" color="text-blue-800">
+            Configure GIT
+        </x-elemento-nav>
     </div>
 </div>
 
 <div class="p-4 mb-4 bg-white shadow sm:rounded-lg">
+    <h2 class="text-2xl mb-4">Version {{$version->name}}</h2>
+    <x-elemento-nav href="{{route('project.pullRequest.index', [$project->id, $version->id])}}" color="text-green-800" margin="mb-4">
+        Pull Requests
+    </x-elemento-nav>
 
+    <x-elemento-nav href="{{route('project.requirement.index', [$project->id, $version->id])}}" color="text-blue-800">
+        Software Requirements
+    </x-elemento-nav>
+    <x-elemento-nav href="{{route('project.test.index', [$project->id, $version->id])}}" color="text-blue-800" margin="mb-4">
+        Software Tests
+    </x-elemento-nav>
+
+    <x-elemento-nav href="#" color="text-red-800">
+        Software Hazards
+    </x-elemento-nav>
+    <x-elemento-nav href="#" color="text-red-800">
+        Risk Table
+    </x-elemento-nav>
+    <x-elemento-nav href="#" color="text-red-800" margin="mb-4">
+        Risk Matrix
+    </x-elemento-nav>
+
+    <x-elemento-nav href="#" color="text-amber-800">
+        SOUP's List
+    </x-elemento-nav>
+</div>
+
+<div class="p-4 mb-4 bg-white shadow sm:rounded-lg">
+    <h2 class="text-2xl mb-4">Audits</h2>
+    <x-elemento-nav href="{{route('project.audit', [$project->id, $version->id])}}" color="text-blue-800" margin="mb-4">
+        Generate Documents
+    </x-elemento-nav>
 </div>

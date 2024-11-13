@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text("description")->nullable();
             $table->integer("progressive_id")->nullable(false)->default(0);
             $table->string('type');
-            $table->boolean('active')->default(true);
+            $table->boolean('active')->default(false);
             $table->timestamps();
         });
     }

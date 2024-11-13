@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Hazard;
 use App\Models\Project;
+use App\Models\Requirement;
 use App\Models\System;
+use App\Models\Test;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -135,7 +138,39 @@ class ProjectController extends Controller
 
     }
 
+    public function audit(Request $request, $id, $version){
+        $user = $request->user();
+        $project = $user->project()->findOrFail($id);
+        $version = $project->version()->findOrFail($version);
+        return view('projects.audit-index', ['project' => $project, 'version' => $version]);
+    }
 
+    public function getItemFromProgressive($project, $progressive, $version = null)
+    {
+        if(is_null($version))
+            $version = $project->version()->latest()->first();
+
+        $arr = explode("-", $progressive);
+        switch ($arr[0]) {
+            case 'SWR':
+                $r = $version->requirement()->where('progressive_id', $arr[1])->first();
+                break;
+
+            case 'TEST':
+                $r = $version->test()->where('progressive_id', $arr[1])->first();
+                break;
+
+            case 'HAZ':
+                $r = $version->hazard()->where('progressive_id', $arr[1])->first();
+                break;
+
+            default:
+                throw new \Exception("Tipo di modello non supportato");
+        }
+
+        return $r;
+
+    }
 
 
 }

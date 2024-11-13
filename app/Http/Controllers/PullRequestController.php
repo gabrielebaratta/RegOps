@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Models\PullRequest;
 use Illuminate\Http\Request;
 
@@ -10,9 +11,11 @@ class PullRequestController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($id, $version)
     {
-        //
+        $project = Project::findOrFail($id);
+        $version = $project->version()->findOrFail($version);
+        return View('projects.project-pull-request-index', ['project' => $project, 'version' => $version]);
     }
 
     /**

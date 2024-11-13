@@ -21,6 +21,9 @@ return new class extends Migration
             $table->enum('status', ['pending', 'running', 'failed', 'passed'])->default('pending');
             $table->text('result')->nullable();
             $table->integer("progressive_id")->nullable(false)->default(0);
+            $table->tinyText("testing")->nullable();
+            $table->boolean("active")->nullable(false)->default(false);
+            $table->boolean("approved")->nullable(false)->default(false);
             $table->foreign('requirement_id')->references('id')->on('requirements')->onDelete('cascade');
             $table->timestamps();
         });

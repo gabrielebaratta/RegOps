@@ -41,6 +41,10 @@ class Project extends Model
         return $this->hasMany(Version::class);
     }
 
+    public function softwareSystem(): HasMany
+    {
+        return $this->hasMany(SoftwareSystem::class);
+    }
     public function requirement(): HasManyThrough
     {
         return $this->hasManyThrough(Requirement::class, Version::class);

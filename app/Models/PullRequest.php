@@ -41,8 +41,4 @@ class PullRequest extends Model
         return $this->hasMany(Hazard::class); // Un Progetto ha molti System
     }
 
-    public function requirement(): HasMany
-    {
-        return $this->hasMany(System::class); // Un Progetto ha molti System
-    }
 }

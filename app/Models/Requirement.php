@@ -17,7 +17,8 @@ class Requirement extends Model
         'pull_request_id',
         'file_path',
         'progressive_id',
-        'version_id'
+        'version_id',
+        'software_system_id'
     ];
     public function test(): HasMany
     {
@@ -32,6 +33,11 @@ class Requirement extends Model
     public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);
+    }
+
+    public function softwareSystem(): BelongsTo
+    {
+        return $this->belongsTo(SoftwareSystem::class);
     }
 
     public function pullRequest(): BelongsTo
