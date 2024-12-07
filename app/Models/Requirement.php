@@ -25,6 +25,11 @@ class Requirement extends Model
         return $this->hasMany(Test::class);
     }
 
+    public function hazard(): HasMany
+    {
+        return $this->hasMany(Hazard::class);
+    }
+
     public function pullRequestMaster(): HasMany
     {
         return $this->hasMany(PullRequest::class);
@@ -35,7 +40,7 @@ class Requirement extends Model
         return $this->belongsTo(Version::class);
     }
 
-    public function softwareSystem(): BelongsTo
+        public function softwareSystem(): BelongsTo
     {
         return $this->belongsTo(SoftwareSystem::class);
     }

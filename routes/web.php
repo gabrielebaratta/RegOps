@@ -63,12 +63,10 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
                 Route::post("/", [SystemController::class, 'store'])->name("project.system.store");
             });
 
-            //TODO genera pdf prova; Reimpostare i link
             Route::prefix("/pdf")->group(function () {
-                Route::get("/a", [ProjectController::class, 'print'])->name("project.print");
-                Route::get("/", function ($id){
-                    return view("pdf-template.Software-Development-Maintenance-Plan", ['project' => Project::findOrFail($id)]);
-                });
+                Route::get("/software_development_maintenance_plan", [ProjectController::class, 'printSDMP'])->name("project.SDMP.print");
+                Route::get("/software_requirement_list", [ProjectController::class, 'printSRL'])->name("project.SRL.print");
+                Route::get("/software_architecture_description", [ProjectController::class, 'printSAD'])->name("project.SAD.print");
             });
 
         });

@@ -31,6 +31,11 @@ class Version extends Model
         return $this->hasMany(Hazard::class);
     }
 
+    public function system(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(System::class);
+    }
+
     public function pullRequest(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(PullRequest::class);

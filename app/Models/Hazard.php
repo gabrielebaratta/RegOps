@@ -15,7 +15,8 @@ class Hazard extends Model
         'pull_request_id',
         'file_path',
         'progressive_id',
-        'version_id'
+        'version_id',
+        'requirement_id'
     ];
     public function version(): BelongsTo
     {
@@ -25,6 +26,11 @@ class Hazard extends Model
     public function pullRequest(): BelongsTo
     {
         return $this->belongsTo(PullRequest::class);
+    }
+
+    public function requirement(): BelongsTo
+    {
+        return $this->belongsTo(Requirement::class);
     }
 
     public function getFormattedProgressiveIdAttribute()

@@ -9,7 +9,7 @@
 @php
     use Illuminate\Support\Facades\DB;
     use App\Models\TeamMember;
-    $system = $project->system()->latest()->first();
+    $system = $version->system()->latest()->first();
     $roleCounts = $project->team()->select(DB::raw("LOWER(TRIM(role)) as role"), DB::raw("COUNT(*) as count"))
     ->groupBy(DB::raw("LOWER(TRIM(role))"))
     ->get();
@@ -18,7 +18,7 @@
 <!-- Title Section -->
 <div style="text-align: center; margin-bottom: 20px;">
     <h1 style="font-size: 24px; margin: 0;">Software Development and Maintenance Plan</h1>
-    <p style="margin: 0; font-size: 14px;">Project Name: {{$project->name}}</p>
+    <p style="margin: 0; font-size: 14px;">Project Name: <b>{{$project->name}}</b> - Version:{{$version->name}}</p>
     <p style="margin: 0; font-size: 14px;">Date: {{now()->format("d/m/y")}}</p>
 </div>
 

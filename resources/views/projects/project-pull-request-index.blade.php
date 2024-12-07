@@ -21,7 +21,7 @@
                 </div>
             </a>
         @empty
-            <p class="text-xl">There aren't tests yet</p>
+            <p class="text-xl">There aren't pull requests yet</p>
         @endforelse
     </div>
 

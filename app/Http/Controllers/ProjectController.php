@@ -100,12 +100,31 @@ class ProjectController extends Controller
         //
     }
 
-    public function print($id): Response
+    public function printSDMP(Request $request, $id, $version): Response
     {
+        $project = $request->user()->project()->findOrFail($id);
+        $version = $project->version()->findOrFail($version);
 
+        $pdf = Pdf::loadView('pdf-template.Software-Development-Maintenance-Plan', ['project' => Project::findOrFail($id), 'version' => $version]);
+        return $pdf->download('Software-Development-Maintenance-Plan.pdf');
+    }
 
-        $pdf = Pdf::loadView('pdf-template.Software-Development-Maintenance-Plan', ['project' => Project::findOrFail($id)]);
-        return $pdf->download('invoice.pdf');
+    public function printSRL(Request $request, $id, $version): Response
+    {
+        $project = $request->user()->project()->findOrFail($id);
+        $version = $project->version()->findOrFail($version);
+
+        $pdf = Pdf::loadView('pdf-template.Software-Requirement-List', ['project' => Project::findOrFail($id), 'version' => $version]);
+        return $pdf->download('Software-Requirement-List.pdf');
+    }
+
+    public function printSAD(Request $request, $id, $version): Response
+    {
+        $project = $request->user()->project()->findOrFail($id);
+        $version = $project->version()->findOrFail($version);
+
+        $pdf = Pdf::loadView('pdf-template.Software-Architecture-Description', ['project' => Project::findOrFail($id), 'version' => $version]);
+        return $pdf->download('Software-Architecture-Description.pdf');
     }
 
     public function gitShow(Request $request, $id, $version = null)

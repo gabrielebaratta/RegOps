@@ -48,7 +48,7 @@
 
             <!-- Tipo -->
             <div>
-                <x-input-label for="type" :value="__('Test Type')" />
+                <x-input-label for="type" :value="__('Requirement Category')" />
                 <x-text-input id="type" name="type" type="text" class="mt-1 block w-full" :value="old('name', $requirement->type)" required autofocus />
                 <x-input-error class="mt-2" :messages="$errors->get('type')" />
             </div>
