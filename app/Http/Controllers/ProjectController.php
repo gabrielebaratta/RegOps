@@ -145,6 +145,19 @@ class ProjectController extends Controller
         $user = $request->user();
         $project = $user->project()->findOrFail($id);
 
+        $validatedData = $request->validate([
+            'access_token' => ['required', 'string', 'max:255'],
+            'address_url' => ['required', 'url', 'max:255'],
+            'external_id' => ['required'],
+        ]);
+
+        $project->git()->updateOrCreate([
+           'access_token' => $validatedData['access_token'],
+           'platform' => 'GitLab',
+           'external_id' => $validatedData['external_id'],
+           'address' => $validatedData['address_url']
+        ]);
+
         if(!is_null($version))
             $version = $project->version()->findOrFail($version);
         else

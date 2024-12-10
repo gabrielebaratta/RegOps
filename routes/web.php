@@ -38,7 +38,7 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
         Route::get("/git", [ProjectController::class, 'gitShow'])->name("project.git");
         Route::get("/software_system", [SoftwareSystemController::class, 'index'])->name("project.software.system");
         Route::post("/software_system", [SoftwareSystemController::class, 'store'])->name("project.software.system.store");
-        Route::get("/git/token", [ProjectController::class, 'generateToken'])->name("project.git.token");
+        Route::post("/git/token", [ProjectController::class, 'generateToken'])->name("project.git.token");
         Route::prefix("/{version?}")->group(function () {
             Route::get("/", [ProjectController::class, 'show'])->name("project.show");
             Route::post("/design_phases/", [DesignPhaseController::class, 'store'])->name("project.design-phases.store");
@@ -49,7 +49,7 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
             Route::get("/tests/{testId}", [TestController::class, 'show'])->name("project.test.show");
             Route::post("/tests/{testId}", [TestController::class, 'update'])->name("project.test.update");
 
-            Route::get("/pull_request/{pullRequestId}", [PullRequestController::class, 'show'])->name("project.pullRequest.approve");
+            Route::get("/pull_request/{pullRequestId}", [PullRequestController::class, 'approve'])->name("project.pullRequest.approve");
             Route::get("/pull_request/", [PullRequestController::class, 'index'])->name("project.pullRequest.index");
 
             Route::get("/requirement/", [RequirementController::class, 'index'])->name("project.requirement.index");

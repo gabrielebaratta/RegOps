@@ -13,12 +13,16 @@ class Project extends Model
     protected $fillable = [
         'name',
         'description',
-        'user_id'
+        'user_id',
     ];
 
     public function system(): HasMany
     {
         return $this->hasMany(System::class); // Un Progetto ha molti System
+    }
+    public function git(): HasMany
+    {
+        return $this->hasMany(Git::class); // Un Progetto ha molti Git
     }
 
     public function pullRequest(): HasMany

@@ -40,6 +40,11 @@
                     {{__("SUCCESS: ").session('success')}}
                 </x-alert>
             @endif
+                @if (session('error'))
+                <x-alert type="error">
+                    {{__("ERROR: ").session('error')}}
+                </x-alert>
+            @endif
 
             <div class="flex flex-col md:flex-row">
                 @if(!$project->system()->get()->isEmpty())

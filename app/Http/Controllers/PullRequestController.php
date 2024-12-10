@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\PullRequest;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class PullRequestController extends Controller
 {
@@ -36,10 +38,33 @@ class PullRequestController extends Controller
 
     /**
      * Display the specified resource.
+     * @throws ConnectionException
      */
-    public function show(PullRequest $pullRequest)
+    public function approve(Request $request, $id, $version, $pullRequestId)
     {
-        //
+        $user = $request->user();
+        $project = $user->project()->findOrFail($id);
+        $version = $project->findOrFail($version);
+        $pullRequest = $project->pullRequest()->findOrFail($pullRequestId);
+        $git = $project->git()->latest()->first();
+
+        // Costruisci l'URL per approvare la Merge Request
+        $url = "{$git->address}/api/v4/projects/{$git->external_id}/merge_requests/{$pullRequest->external_id}/approve";
+
+        // Invia la richiesta POST
+        $response = Http::withToken($git->access_token)->post($url);
+
+        if ($response->successful()) {
+            $pullRequest->status = 'approved'; $pullRequest->save();
+            return redirect()->route('project.pullRequest.index', [$project->id, $version])
+                ->with('success', 'Pull Request Approved with success');
+
+        }
+
+        return redirect()->route('project.pullRequest.index', [$project->id, $version])
+            ->with('error', 'Pull Request Not Approved: ' . $response->body());
+
+
     }
 
     /**
