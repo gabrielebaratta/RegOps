@@ -56,12 +56,17 @@
                 <div class="bg-white p-6 rounded-lg shadow-md">
                     <h2 class="text-2xl font-bold mb-4">CompliManager</h2>
                     <p class="text-lg">
-                        CompliManager è una piattaforma che aiuta le aziende a gestire la conformità normativa in modo efficiente e sicuro. 
+                        CompliManager è una piattaforma che aiuta le aziende a gestire la conformità normativa nel settore medico in modo efficiente e sicuro. 
                         Con strumenti avanzati per la gestione dei documenti, il monitoraggio delle normative e la gestione del personale.
                         CompliManager semplifica il processo di conformità e riduce il rischio di non conformità.
                     </p>
                 </div>
             </div>
         </div>
+
+        <footer class="py-16 text-center text-sm text-black">
+            Laravel v{{ Illuminate\Foundation\Application::VERSION }} (PHP v{{ PHP_VERSION }})
+        </footer>
+
     </body>
 </html>
