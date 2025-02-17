@@ -72,9 +72,9 @@
         </div>
 
         <!-- Second Sectionwith description -->
-        <div id="about" class="flex-grow  min-h-screen flex flex-col bg-gradient-to-b from-blue-300 to-white py-8">
+        <div id="about" class="flex-grow  min-h-screen flex flex-col bg-gradient-to-b from-blue-200 to-white py-8">
             <div class="max-w-7xl mx-auto px-4">
-                <div class="bg-blue-900 p-6 rounded-lg shadow-md text-center">
+                <div class="bg-blue-900 p-6 rounded-lg shadow-md text-center mt-10">
                     <h2 class="text-2xl font-bold mb-4 text-white">About Us</h2>
                     <p class="text-lg text-white">
                         CompliManager is a platform that helps companies manage regulatory compliance in the medical industry efficiently and securely. 
