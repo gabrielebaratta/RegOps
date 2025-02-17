@@ -42,19 +42,18 @@
                                 @auth
                                     <a href="{{ url('/dashboard') }}"
                                     class="px-6 py-2 text-white rounded-xl font-bold ring-2 ring-white hover:bg-yellow-500 hover:ring-yellow-500 transition">
-
-                                    Dashboard
+                                        Dashboard
                                     </a>
                                 @else
                                     <a href="{{ route('login') }}"
                                     class="px-6 py-2 text-white rounded-xl font-bold ring-2 ring-white hover:bg-yellow-500 hover:ring-yellow-500 transition">
-                                    Log in
+                                        Log in
                                     </a>
-
+                                    <!-- Sign Up -->
                                     @if (Route::has('register'))
                                     <a href="{{ route('register') }}"
                                     class="px-6 py-2 text-white rounded-xl font-bold ring-2 ring-white hover:bg-yellow-500 hover:ring-yellow-500 transition">
-                                        Register
+                                        Sign up
                                     </a>
                                     @endif
                                 @endauth
@@ -97,6 +96,14 @@
                         <img src="{{ asset('images/mdr.png') }}" alt="MDR" class="w-full h-auto rounded-lg">
                     </div>
                 </div>                
+            </div>
+        </div>
+
+        <!-- Our Services Section -->
+        <div id="services" class="py-12">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Our Services</h2>
+                @include('components.navbox')
             </div>
         </div>
 
