@@ -1,4 +1,3 @@
-<!-- filepath: /Users/macsaracino/LaravelSamdCompilanceManager/resources/views/projects/partials/create-project-team-form.blade.php -->
 <form method="POST" action="{{ route('project.team.store', [$project->id]) }}">
     @csrf
     <input type="hidden" name="project_id" value="{{ $project->id }}">
@@ -100,21 +99,6 @@
             <p id="roleDescription" class="mt-2 text-gray-600"></p>
         </div>
 
-        <script>
-            function showRoleDescription(event, index = null) {
-                const description = event.target.selectedOptions[0].getAttribute('data-description');
-                const descriptionElement = index !== null ? document.getElementById(`roleDescription_${index}`) : document.getElementById('roleDescription');
-                descriptionElement.innerText = description;
-            }
-
-            document.addEventListener('DOMContentLoaded', function() {
-                const selectElements = document.querySelectorAll('select[name^="role"]');
-                selectElements.forEach((selectElement, index) => {
-                    showRoleDescription({ target: selectElement }, index);
-                });
-            });
-        </script>
-
         <div class="mb-4">
             <x-input-label for="responsibilities_new" :value="__('Responsibilities')" />
             <textarea name="responsibilities[]" rows="3" required
@@ -135,16 +119,16 @@
         const container = document.getElementById('teamContainer');
         const template = document.getElementById('newMemberTemplate').children[0].cloneNode(true);
 
-        // Assign new index to the inputs
+        // Modifica gli attributi name correttamente per Laravel
         template.querySelector('input[name="name[]"]').setAttribute('name', `name[${newIndex}]`);
         template.querySelector('input[name="email[]"]').setAttribute('name', `email[${newIndex}]`);
         template.querySelector('select[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
         template.querySelector('textarea[name="responsibilities[]"]').setAttribute('name', `responsibilities[${newIndex}]`);
 
-        // Show the template
+        // Aggiungi il nuovo membro al container
         container.appendChild(template);
 
-        newIndex++; // Increment index for the next member
+        newIndex++; // Incrementa l'indice per il prossimo membro
     }
 
     function removeTeamMember(button) {
