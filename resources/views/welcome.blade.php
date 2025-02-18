@@ -24,7 +24,7 @@
     <body class="font-sans antialiased bg-white">
 
         <!-- Scroll to Top Button -->
-                <button 
+        <button 
             x-data 
             @click="window.scrollTo({ top: 0, behavior: 'smooth' })" 
             class="fixed bottom-4 right-4 bg-blue-900 text-white px-4 py-2 rounded-full shadow-md hover:bg-blue-700 transition"
@@ -41,6 +41,7 @@
                     <div class="flex space-x-6">
                         <a href="#" class="text-gray-300 hover:text-white transition">Home</a>
                         <a href="#about" class="text-gray-300 hover:text-white transition">About Us</a>
+                        <a href="#services" class="text-gray-300 hover:text-white transition">Our Services</a>
                         <a href="#contacts" class="text-gray-300 hover:text-white transition">Contacts</a>
                     </div>
 
