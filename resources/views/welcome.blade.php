@@ -23,6 +23,15 @@
 
     <body class="font-sans antialiased bg-white">
 
+        <!-- Scroll to Top Button -->
+                <button 
+            x-data 
+            @click="window.scrollTo({ top: 0, behavior: 'smooth' })" 
+            class="fixed bottom-4 right-4 bg-blue-900 text-white px-4 py-2 rounded-full shadow-md hover:bg-blue-700 transition"
+        >
+            ↑ Top
+        </button>
+
         <!-- Navigation Bar -->
         <nav class="bg-blue-900 shadow-lg fixed w-full top-4 left-1/2 transform -translate-x-1/2 z-10 rounded-xl px-6 py-3 max-w-5xl">
             <div class="max-w-7xl mx-auto px-4">
