@@ -67,7 +67,7 @@ class TeamController extends Controller
 
 
     /**
-     * Display the specified resource.
+     * Display the specified resource. 
      */
     public function show(Team $team)
     {

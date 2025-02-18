@@ -16,8 +16,18 @@
 
                 <div class="mb-4">
                     <x-input-label for="role_{{ $index }}" :value="__('Role')" />
-                    <input type="text" name="role[{{ $index }}]" value="{{ $member->role }}" required
-                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+                    <select name="role[{{ $index }}]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event, {{ $index }})">
+                        <option value="" data-description="" {{ $member->role == '' ? 'selected' : '' }}>{{ __('Select a role') }}</option>
+                        <option value="Software Engineer" data-description="Designs, develops, and maintains software applications, ensuring their functionality, security, and efficiency." {{ $member->role == 'Software Engineer' ? 'selected' : '' }}>Software Engineer</option>
+                        <option value="System Architect" data-description="Designs and oversees the architecture of software systems, ensuring scalability, security, and alignment with technical requirements." {{ $member->role == 'System Architect' ? 'selected' : '' }}>System Architect</option>
+                        <option value="Regulatory Affairs Specialist" data-description="Ensures compliance with medical device regulations, managing submissions and certifications for product approval." {{ $member->role == 'Regulatory Affairs Specialist' ? 'selected' : '' }}>Regulatory Affairs Specialist</option>
+                        <option value="Quality Assurance (QA) Engineer" data-description="Develops and executes tests to ensure software meets the highest standards of quality, functionality, and safety." {{ $member->role == 'Quality Assurance (QA) Engineer' ? 'selected' : '' }}>Quality Assurance (QA) Engineer</option>
+                        <option value="Risk Manager" data-description="Identifies, assesses, and mitigates potential risks related to product development and usage, ensuring safety and regulatory compliance." {{ $member->role == 'Risk Manager' ? 'selected' : '' }}>Risk Manager</option>
+                        <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, and ensures the product aligns with market needs and regulatory requirements." {{ $member->role == 'Product Manager' ? 'selected' : '' }}>Product Manager</option>
+                        <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials." {{ $member->role == 'Clinical Validation Specialist' ? 'selected' : '' }}>Clinical Validation Specialist</option>
+                        <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR." {{ $member->role == 'Cybersecurity Specialist' ? 'selected' : '' }}>Cybersecurity Specialist</option>
+                    </select>
+                    <p id="roleDescription_{{ $index }}" class="mt-2 text-gray-600">{{ $member->role_description }}</p>
                     <x-input-error :messages="$errors->get('role.'.$index)" class="mt-2" />
                 </div>
 
@@ -61,9 +71,34 @@
 
         <div class="mb-4">
             <x-input-label for="role_new" :value="__('Role')" />
-            <input type="text" name="role[]" required
-                   class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+            <select name="role[]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)">
+                <option value="" data-description="">{{ __('Select a role') }}</option>
+                <option value="Software Engineer" data-description="Designs, develops, and maintains software applications, ensuring their functionality, security, and efficiency.">Software Engineer</option>
+                <option value="System Architect" data-description="Designs and oversees the architecture of software systems, ensuring scalability, security, and alignment with technical requirements.">System Architect</option>
+                <option value="Regulatory Affairs Specialist" data-description="Ensures compliance with medical device regulations, managing submissions and certifications for product approval.">Regulatory Affairs Specialist</option>
+                <option value="Quality Assurance (QA) Engineer" data-description="Develops and executes tests to ensure software meets the highest standards of quality, functionality, and safety.">Quality Assurance (QA) Engineer</option>
+                <option value="Risk Manager" data-description="Identifies, assesses, and mitigates potential risks related to product development and usage, ensuring safety and regulatory compliance.">Risk Manager</option>
+                <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, and ensures the product aligns with market needs and regulatory requirements.">Product Manager</option>
+                <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials.">Clinical Validation Specialist</option>
+                <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR.">Cybersecurity Specialist</option>
+            </select>
+            <p id="roleDescription" class="mt-2 text-gray-600"></p>
         </div>
+
+        <script>
+            function showRoleDescription(event, index = null) {
+                const description = event.target.selectedOptions[0].getAttribute('data-description');
+                const descriptionElement = index !== null ? document.getElementById(`roleDescription_${index}`) : document.getElementById('roleDescription');
+                descriptionElement.innerText = description;
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const selectElements = document.querySelectorAll('select[name^="role"]');
+                selectElements.forEach((selectElement, index) => {
+                    showRoleDescription({ target: selectElement }, index);
+                });
+            });
+        </script>
 
         <div class="mb-4">
             <x-input-label for="responsibilities_new" :value="__('Responsibilities')" />
@@ -87,7 +122,7 @@
 
         // Assign new index to the inputs
         template.querySelector('input[name="name[]"]').setAttribute('name', `name[${newIndex}]`);
-        template.querySelector('input[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
+        template.querySelector('select[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
         template.querySelector('textarea[name="responsibilities[]"]').setAttribute('name', `responsibilities[${newIndex}]`);
 
         // Show the template
@@ -95,8 +130,28 @@
 
         newIndex++; // Increment index for the next member
     }
-
     function removeTeamMember(button) {
-        button.closest('.team-entry').remove();
+        const confirmationModal = document.createElement('div');
+        confirmationModal.innerHTML = `
+            <div class="fixed inset-0 flex items-center justify-center z-50">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <p>{{ __('Are you sure you want to remove this team member?') }}</p>
+                    <div class="mt-4 flex justify-end">
+                        <button id="confirmButton" class="mr-2 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-700">{{ __('Confirm') }}</button>
+                        <button id="cancelButton" class="mr-2 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-700">{{ __('Cancel') }}</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(confirmationModal);
+
+        document.getElementById('cancelButton').addEventListener('click', function() {
+            confirmationModal.remove();
+        });
+
+        document.getElementById('confirmButton').addEventListener('click', function() {
+            button.closest('.team-entry').remove();
+            confirmationModal.remove();
+        });
     }
 </script>
