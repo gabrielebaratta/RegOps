@@ -45,7 +45,7 @@ class TeamController extends Controller
 
         // Controlla se ci sono membri da aggiungere
         if (empty($request->name)) {
-            return redirect()->route('project.show', $projectId, $versionId)
+            return redirect()->route('project.show', [$projectId, $versionId])
                 ->with('info', 'No team members were added.'); // Messaggio informativo
         }
 
