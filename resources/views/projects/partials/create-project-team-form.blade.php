@@ -1,3 +1,4 @@
+<!-- filepath: /Users/macsaracino/LaravelSamdCompilanceManager/resources/views/projects/partials/create-project-team-form.blade.php -->
 <form method="POST" action="{{ route('project.team.store', [$project->id]) }}">
     @csrf
     <input type="hidden" name="project_id" value="{{ $project->id }}">
@@ -12,6 +13,13 @@
                     <input type="text" name="name[{{ $index }}]" value="{{ $member->name }}" required
                            class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
                     <x-input-error :messages="$errors->get('name.'.$index)" class="mt-2" />
+                </div>
+
+                <div class="mb-4">
+                    <x-input-label for="email_{{ $index }}" :value="__('Email')" />
+                    <input type="email" name="email[{{ $index }}]" value="{{ $member->email }}" required
+                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+                    <x-input-error :messages="$errors->get('email.'.$index)" class="mt-2" />
                 </div>
 
                 <div class="mb-4">
@@ -70,6 +78,12 @@
         </div>
 
         <div class="mb-4">
+            <x-input-label for="email_new" :value="__('Email')" />
+            <input type="email" name="email[]" required
+                   class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+        </div>
+
+        <div class="mb-4">
             <x-input-label for="role_new" :value="__('Role')" />
             <select name="role[]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)">
                 <option value="" data-description="">{{ __('Select a role') }}</option>
@@ -78,7 +92,8 @@
                 <option value="Regulatory Affairs Specialist" data-description="Ensures compliance with medical device regulations, managing submissions and certifications for product approval.">Regulatory Affairs Specialist</option>
                 <option value="Quality Assurance (QA) Engineer" data-description="Develops and executes tests to ensure software meets the highest standards of quality, functionality, and safety.">Quality Assurance (QA) Engineer</option>
                 <option value="Risk Manager" data-description="Identifies, assesses, and mitigates potential risks related to product development and usage, ensuring safety and regulatory compliance.">Risk Manager</option>
-                <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, and ensures the product aligns with market needs and regulatory requirements.">Product Manager</option>
+                <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, e
+                nsures the product aligns with market needs and regulatory requirements.">Product Manager</option>
                 <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials.">Clinical Validation Specialist</option>
                 <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR.">Cybersecurity Specialist</option>
             </select>
@@ -122,6 +137,7 @@
 
         // Assign new index to the inputs
         template.querySelector('input[name="name[]"]').setAttribute('name', `name[${newIndex}]`);
+        template.querySelector('input[name="email[]"]').setAttribute('name', `email[${newIndex}]`);
         template.querySelector('select[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
         template.querySelector('textarea[name="responsibilities[]"]').setAttribute('name', `responsibilities[${newIndex}]`);
 
@@ -130,6 +146,7 @@
 
         newIndex++; // Increment index for the next member
     }
+
     function removeTeamMember(button) {
         const confirmationModal = document.createElement('div');
         confirmationModal.innerHTML = `

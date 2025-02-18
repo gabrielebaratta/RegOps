@@ -73,4 +73,9 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
     });
 });
 
+Route::post('/temporary-password-notification', [TemporaryPasswordNotificationController::class, 'store'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('temporary-password.send');
+
+
 require __DIR__.'/auth.php';
