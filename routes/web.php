@@ -13,6 +13,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TestController;
 use App\Models\Project;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AboutRolesController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -27,6 +28,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::get('/about-roles', [AboutRolesController::class, 'index'])->name('about.roles');
+
+Route::post('/temporary-password-notification', [TemporaryPasswordNotificationController::class, 'store'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('temporary-password.send');
 
 
 Route::prefix("projects")->middleware(['auth'])->group(function () {
@@ -72,10 +79,6 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
         });
     });
 });
-
-Route::post('/temporary-password-notification', [TemporaryPasswordNotificationController::class, 'store'])
-    ->middleware(['auth', 'throttle:6,1'])
-    ->name('temporary-password.send');
 
 
 require __DIR__.'/auth.php';
