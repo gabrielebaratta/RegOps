@@ -112,8 +112,18 @@
         <!-- Our Services Section -->
         <div id="services" class="py-12">
             <div class="max-w-7xl mx-auto px-4 text-center">
-                <h2 class="text-3xl font-bold text-gray-900 mb-8">Our Services</h2>
-                @include('components.navbox')
+                @include('components.navbox', [
+                    'title' => 'Our Solutions', 
+                    'description' => 'Discover the range of services we offer to help you achieve regulatory compliance and streamline your processes.',
+                    'boxes' => [
+                        ['image' => 'images/service1.png', 'title' => 'Service 1', 'description' => 'Detailed description for Service 1.'],
+                        ['image' => 'images/service2.png', 'title' => 'Service 2', 'description' => 'Detailed description for Service 2.'],
+                        ['image' => 'images/service3.png', 'title' => 'Service 3', 'description' => 'Detailed description for Service 3.'],
+                        ['image' => 'images/service4.png', 'title' => 'Service 4', 'description' => 'Detailed description for Service 4.'],
+                        ['image' => 'images/service5.png', 'title' => 'Service 5', 'description' => 'Detailed description for Service 5.'],
+                        ['image' => 'images/service6.png', 'title' => 'Service 6', 'description' => 'Detailed description for Service 6.'],
+                    ]
+                ])
             </div>
         </div>
 
