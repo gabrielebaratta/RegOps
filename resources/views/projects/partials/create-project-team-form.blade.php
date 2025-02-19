@@ -23,8 +23,8 @@
 
                 <div class="mb-4">
                     <x-input-label for="role_{{ $index }}" :value="__('Role')" />
-                    <select name="role[{{ $index }}]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event, {{ $index }})">
-                        <option value="" data-description="" {{ $member->role == '' ? 'selected' : '' }}>{{ __('Select a role') }}</option>
+                    <select name="role[{{ $index }}]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)">
+                        <option value="" data-description="">{{ __('Select a role') }}</option>
                         <option value="Software Engineer" data-description="Designs, develops, and maintains software applications, ensuring their functionality, security, and efficiency." {{ $member->role == 'Software Engineer' ? 'selected' : '' }}>Software Engineer</option>
                         <option value="System Architect" data-description="Designs and oversees the architecture of software systems, ensuring scalability, security, and alignment with technical requirements." {{ $member->role == 'System Architect' ? 'selected' : '' }}>System Architect</option>
                         <option value="Regulatory Affairs Specialist" data-description="Ensures compliance with medical device regulations, managing submissions and certifications for product approval." {{ $member->role == 'Regulatory Affairs Specialist' ? 'selected' : '' }}>Regulatory Affairs Specialist</option>
@@ -34,8 +34,7 @@
                         <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials." {{ $member->role == 'Clinical Validation Specialist' ? 'selected' : '' }}>Clinical Validation Specialist</option>
                         <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR." {{ $member->role == 'Cybersecurity Specialist' ? 'selected' : '' }}>Cybersecurity Specialist</option>
                     </select>
-                    <p id="roleDescription_{{ $index }}" class="mt-2 text-gray-600">{{ $member->role_description }}</p>
-                    <x-input-error :messages="$errors->get('role.'.$index)" class="mt-2" />
+                    <p class="roleDescription mt-2 text-gray-600"></p>
                 </div>
 
                 <div class="mb-4">
@@ -45,7 +44,7 @@
                     <x-input-error :messages="$errors->get('responsibilities.'.$index)" class="mt-2" />
                 </div>
 
-                <button type="button" onclick="removeTeamMember(this)"
+                <button type="button" onclick="confirmRemoveTeamMember(this)"
                         class="text-red-500 hover:text-red-700 font-semibold">
                     {{ __('Remove') }}
                 </button>
@@ -54,7 +53,7 @@
             <p class="my-2">{{ __('No team members added.') }}</p>
         @endforelse
     </div>
-
+    
     <!-- Button per aggiungere nuovi membri -->
     <button type="button" onclick="addTeamMember()"
             class="mt-4 inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-600 focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300">
@@ -81,7 +80,7 @@
             <input type="email" name="email[]" required
                    class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
         </div>
-
+        
         <div class="mb-4">
             <x-input-label for="role_new" :value="__('Role')" />
             <select name="role[]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)">
@@ -91,12 +90,11 @@
                 <option value="Regulatory Affairs Specialist" data-description="Ensures compliance with medical device regulations, managing submissions and certifications for product approval.">Regulatory Affairs Specialist</option>
                 <option value="Quality Assurance (QA) Engineer" data-description="Develops and executes tests to ensure software meets the highest standards of quality, functionality, and safety.">Quality Assurance (QA) Engineer</option>
                 <option value="Risk Manager" data-description="Identifies, assesses, and mitigates potential risks related to product development and usage, ensuring safety and regulatory compliance.">Risk Manager</option>
-                <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, e
-                nsures the product aligns with market needs and regulatory requirements.">Product Manager</option>
+                <option value="Product Manager" data-description="Leads product development, defines product strategy, prioritizes features, and ensures the product aligns with market needs and regulatory requirements.">Product Manager</option>
                 <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials.">Clinical Validation Specialist</option>
                 <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR.">Cybersecurity Specialist</option>
             </select>
-            <p id="roleDescription" class="mt-2 text-gray-600"></p>
+            <p class="roleDescription mt-2 text-gray-600"></p>
         </div>
 
         <div class="mb-4">
@@ -105,54 +103,79 @@
                       class="block w-full mt-1 border-gray-300 rounded-md shadow-sm"></textarea>
         </div>
 
-        <button type="button" onclick="removeTeamMember(this)"
+        <button type="button" onclick="confirmRemoveTeamMember(this)"
                 class="text-red-500 hover:text-red-700 font-semibold">
             {{ __('Remove') }}
         </button>
     </div>
 </div>
 
+<!-- Modal to confirm removal -->
+<div id="confirmModal" class="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 hidden">
+    <div class="bg-white p-6 rounded-lg shadow-lg">
+        <p>{{ __('Are you sure you want to remove this team member?') }}</p>
+        <div class="mt-4 flex justify-end">
+            <button type="button" onclick="removeConfirmedTeamMember()"
+                    class="inline-flex items-center px-4 py-2 bg-green-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-600 focus:outline-none focus:bg-green-700 focus:ring focus:ring-green-300">
+                {{ __('Confirm') }}
+            </button>
+            <button type="button" onclick="closeConfirmModal()"
+                    class="ml-2 inline-flex items-center px-4 py-2 bg-red-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-600 focus:outline-none focus:bg-red-700 focus:ring focus:ring-red-300">
+                {{ __('Cancel') }}
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     let newIndex = {{ $project->team()->count() }}; // Start new index after existing members
+    let teamMemberToRemove = null;
 
     function addTeamMember() {
         const container = document.getElementById('teamContainer');
         const template = document.getElementById('newMemberTemplate').children[0].cloneNode(true);
 
-        // Modifica gli attributi name correttamente per Laravel
+        // Assign new index to the inputs
         template.querySelector('input[name="name[]"]').setAttribute('name', `name[${newIndex}]`);
-        template.querySelector('input[name="email[]"]').setAttribute('name', `email[${newIndex}]`);
         template.querySelector('select[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
+        template.querySelector('input[name="email[]"]').setAttribute('name', `email[${newIndex}]`);
         template.querySelector('textarea[name="responsibilities[]"]').setAttribute('name', `responsibilities[${newIndex}]`);
 
-        // Aggiungi il nuovo membro al container
+        // Show the template
         container.appendChild(template);
 
-        newIndex++; // Incrementa l'indice per il prossimo membro
+        newIndex++; // Increment index for the next member
     }
 
-    function removeTeamMember(button) {
-        const confirmationModal = document.createElement('div');
-        confirmationModal.innerHTML = `
-            <div class="fixed inset-0 flex items-center justify-center z-50">
-                <div class="bg-white p-6 rounded-lg shadow-lg">
-                    <p>{{ __('Are you sure you want to remove this team member?') }}</p>
-                    <div class="mt-4 flex justify-end">
-                        <button id="confirmButton" class="mr-2 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-700">{{ __('Confirm') }}</button>
-                        <button id="cancelButton" class="mr-2 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-700">{{ __('Cancel') }}</button>
-                    </div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(confirmationModal);
-
-        document.getElementById('cancelButton').addEventListener('click', function() {
-            confirmationModal.remove();
-        });
-
-        document.getElementById('confirmButton').addEventListener('click', function() {
-            button.closest('.team-entry').remove();
-            confirmationModal.remove();
-        });
+    function confirmRemoveTeamMember(button) {
+        teamMemberToRemove = button.closest('.team-entry');
+        document.getElementById('confirmModal').classList.remove('hidden');
     }
+
+    function removeConfirmedTeamMember() {
+        if (teamMemberToRemove) {
+            teamMemberToRemove.remove();
+            teamMemberToRemove = null;
+        }
+        closeConfirmModal();
+    }
+
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function showRoleDescription(event) {
+        const selectedOption = event.target.options[event.target.selectedIndex];
+        const description = selectedOption.getAttribute('data-description');
+        const descriptionElement = event.target.closest('.team-entry').querySelector('.roleDescription');
+        descriptionElement.textContent = description;
+    }
+
+    // Mostra la descrizione del ruolo per i membri esistenti
+    document.querySelectorAll('select[name^="role"]').forEach(select => {
+        const selectedOption = select.options[select.selectedIndex];
+        const description = selectedOption.getAttribute('data-description');
+        const descriptionElement = select.closest('.team-entry').querySelector('.roleDescription');
+        descriptionElement.textContent = description;
+    });
 </script>

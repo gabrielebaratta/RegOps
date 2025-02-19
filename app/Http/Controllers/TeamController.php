@@ -6,8 +6,6 @@ use App\Models\Project;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use App\Notifications\TemporaryPasswordNotification;
 
@@ -36,56 +34,61 @@ class TeamController extends Controller
     {
         $projectId = $request->input("project_id");
         $versionId = $request->input("version_id");
-
+    
         $request->validate([
-            'name.*' => 'nullable|string|max:255', // Consentire l'input vuoto
-            'email.*' => 'nullable|email|max:255|unique:users,email', // Aggiungi validazione per l'email
+            'name.*' => 'nullable|string|max:255', // Consentire l'input 
+            'email.*' => 'nullable|email|max:255', // Consentire l'input vuoto
             'role.*' => 'nullable|string|max:255', // Consentire l'input vuoto
             'responsibilities.*' => 'nullable|string', // Consentire l'input vuoto
         ]);
-
+    
         $project = $request->user()->project()->findOrFail($projectId);
-
+    
         // Elimina tutti i membri esistenti del team
         $project->team()->delete();
-
+    
         // Controlla se ci sono membri da aggiungere
         if (empty($request->name)) {
             return redirect()->route('project.show', [$projectId, $versionId])
                 ->with('info', 'No team members were added.'); // Messaggio informativo
         }
-
+    
         // Aggiungi i nuovi membri del team
         foreach ($request->name as $index => $name) {
             // Verifica che il nome non sia vuoto
             if (!empty($name)) {
-                // Genera una password provvisoria
-                $temporaryPassword = Str::random(10);
-
-                // Crea un nuovo utente
-                $user = User::create([
-                    'name' => $name,
-                    'email' => $request->email[$index],
-                    'password' => Hash::make($temporaryPassword),
-                ]);
-
-                // Invia l'email con la password provvisoria
-                Notification::send($user, new TemporaryPasswordNotification($temporaryPassword));
-
-                // Aggiungi l'utente al team
                 $project->team()->create([
-                    'user_id' => $user->id,
                     'name' => $name,
-                    'email' => $request->email[$index],
                     'role' => $request->role[$index] ?? null, // Assegna il ruolo, se disponibile
+                    'email' => $request->email[$index] ?? null, // Assegna l'email, se disponibile
                     'responsibilities' => $request->responsibilities[$index] ?? null, // Assegna responsabilità, se disponibile
                 ]);
             }
+    
+            
+            // Crea un nuovo utente e invia una notifica con una password temporanea
+            if (!empty($request->email[$index])) {
+                $temporaryPassword = Str::random(10);
+                $user = User::where('email', $request->email[$index])->first();
+                if ($user) {
+                  //se il membro è già user non fare nulla
+                } else {
+                    // Crea un nuovo utente
+                    $user = User::create([
+                        'name' => $name,
+                        'email' => $request->email[$index],
+                        'password' => bcrypt($temporaryPassword),
+                    ]);
+                }
+                //invia notifica email temporanea
+                $user->notify(new TemporaryPasswordNotification($temporaryPassword));
+            }
         }
-
+    
         return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Team members saved successfully.');
     }
+
 
     /**
      * Display the specified resource.
