@@ -44,8 +44,8 @@ class TeamController extends Controller
     
         $project = $request->user()->project()->findOrFail($projectId);
     
-        // Elimina tutti i membri esistenti del team
-        $project->team()->delete();
+        // Recupera gli ID dei membri esistenti
+        $existingMembers = $project->team()->pluck('id', 'email')->toArray();
     
         // Controlla se ci sono membri da aggiungere
         if (empty($request->name)) {
@@ -53,42 +53,57 @@ class TeamController extends Controller
                 ->with('info', 'No team members were added.'); // Messaggio informativo
         }
     
-        // Aggiungi i nuovi membri del team
+        // Aggiungi i nuovi membri del team e aggiorna quelli esistenti
         foreach ($request->name as $index => $name) {
             // Verifica che il nome non sia vuoto
             if (!empty($name)) {
-                $project->team()->create([
-                    'name' => $name,
-                    'role' => $request->role[$index] ?? null, // Assegna il ruolo, se disponibile
-                    'email' => $request->email[$index] ?? null, // Assegna l'email, se disponibile
-                    'responsibilities' => $request->responsibilities[$index] ?? null, // Assegna responsabilità, se disponibile
-                ]);
+                // Verifica se il membro del team esiste già
+                $existingMember = $project->team()->where('email', $request->email[$index])->first();
+                if ($existingMember) {
+                    // Aggiorna il membro esistente
+                    $existingMember->update([
+                        'name' => $name,
+                        'role' => $request->role[$index] ?? null,
+                        'responsibilities' => $request->responsibilities[$index] ?? null,
+                    ]);
+                    // Rimuovi l'email dall'array degli esistenti per evitare la cancellazione
+                    unset($existingMembers[$request->email[$index]]);
+                } else {
+                    // Crea un nuovo membro del team
+                    $project->team()->create([
+                        'name' => $name,
+                        'role' => $request->role[$index] ?? null,
+                        'email' => $request->email[$index] ?? null,
+                        'responsibilities' => $request->responsibilities[$index] ?? null,
+                    ]);
+                }
             }
-    
-            
+
             // Crea un nuovo utente e invia una notifica con una password temporanea
             if (!empty($request->email[$index])) {
                 $temporaryPassword = Str::random(10);
                 $user = User::where('email', $request->email[$index])->first();
-                if ($user) {
-                  //se il membro è già user non fare nulla
-                } else {
+                if (!$user) {
                     // Crea un nuovo utente
                     $user = User::create([
                         'name' => $name,
                         'email' => $request->email[$index],
                         'password' => bcrypt($temporaryPassword),
                     ]);
+                    // Invia notifica email temporanea
+                    $user->notify(new TemporaryPasswordNotification($temporaryPassword));
                 }
-                //invia notifica email temporanea
-                $user->notify(new TemporaryPasswordNotification($temporaryPassword));
             }
+        }
+    
+        // Rimuovi i membri del team che non sono più presenti nella richiesta
+        foreach ($existingMembers as $email => $id) {
+            $project->team()->where('id', $id)->delete();
         }
     
         return redirect()->route('project.show', [$projectId, $versionId])
             ->with('success', 'Team members saved successfully.');
     }
-
 
     /**
      * Display the specified resource.
