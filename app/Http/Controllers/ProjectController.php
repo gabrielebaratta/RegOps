@@ -51,6 +51,14 @@ class ProjectController extends Controller
             'name' => '1.0.0.0'
         ]);
 
+        // Aggiungi l'utente come "master" nei membri del team
+        $project->team()->create([
+            'name' => $request->user()->name,
+            'role' => 'Master',
+            'email' => $request->user()->email,
+            'responsibilities' => 'Project Master',
+        ]);
+
         return Redirect::route('project.index')->with('status', 'project-creation');
     }
 
