@@ -44,7 +44,7 @@ class TemporaryPasswordNotification extends Notification
         return (new MailMessage)
                     ->line('You have been added to the project team.')
                     ->line('Your temporary password is: ' . $this->temporaryPassword)
-                    ->action('Login', url('/login'))
+                    ->action('Change Password', url('/password/change-temporary?email=' . $notifiable->email))
                     ->line('Thank you for using our application!');
     }
 

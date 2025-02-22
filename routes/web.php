@@ -14,6 +14,7 @@ use App\Http\Controllers\TestController;
 use App\Models\Project;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutRolesController;
+use App\Http\Controllers\Auth\ChangeTemporaryPasswordController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -35,6 +36,8 @@ Route::post('/temporary-password-notification', [TemporaryPasswordNotificationCo
     ->middleware(['auth', 'throttle:6,1'])
     ->name('temporary-password.send');
 
+Route::get('/password/change-temporary', [ChangeTemporaryPasswordController::class, 'showChangeForm'])->name('password.change-temporary');
+Route::post('/password/change-temporary', [ChangeTemporaryPasswordController::class, 'change'])->name('password.update-temporary');
 
 Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::get("/", [ProjectController::class, 'index'])->name("project.index");
