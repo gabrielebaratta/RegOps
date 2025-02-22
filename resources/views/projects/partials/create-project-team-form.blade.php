@@ -10,14 +10,14 @@
                 <div class="mb-4">
                     <x-input-label for="name_{{ $index }}" :value="__('Team Member Name')" />
                     <input type="text" name="name[{{ $index }}]" value="{{ $member->name }}" required
-                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" {{ !$project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() ? 'readonly' : '' }} />
                     <x-input-error :messages="$errors->get('name.'.$index)" class="mt-2" />
                 </div>
 
                 <div class="mb-4">
                     <x-input-label for="email_{{ $index }}" :value="__('Email')" />
                     <input type="email" name="email[{{ $index }}]" value="{{ $member->email }}" required
-                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" />
+                           class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" {{ !$project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() ? 'readonly' : '' }} />
                     <x-input-error :messages="$errors->get('email.'.$index)" class="mt-2" />
                 </div>
 
@@ -27,7 +27,7 @@
                         <input type="text" name="role[{{ $index }}]" value="{{ $member->role }}" readonly
                                class="block w-full mt-1 border-gray-300 rounded-md shadow-sm bg-gray-200" />
                     @else
-                        <select name="role[{{ $index }}]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)">
+                        <select name="role[{{ $index }}]" required class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" onchange="showRoleDescription(event)" {{ !$project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() ? 'disabled' : '' }}>
                             <option value="" data-description="">{{ __('Select a role') }}</option>
                             <option value="Software Engineer" data-description="Designs, develops, and maintains software applications, ensuring their functionality, security, and efficiency." {{ $member->role == 'Software Engineer' ? 'selected' : '' }}>Software Engineer</option>
                             <option value="System Architect" data-description="Designs and oversees the architecture of software systems, ensuring scalability, security, and alignment with technical requirements." {{ $member->role == 'System Architect' ? 'selected' : '' }}>System Architect</option>
@@ -38,21 +38,26 @@
                             <option value="Clinical Validation Specialist" data-description="Validates the clinical performance and safety of software products, ensuring their effectiveness through real-world data and trials." {{ $member->role == 'Clinical Validation Specialist' ? 'selected' : '' }}>Clinical Validation Specialist</option>
                             <option value="Cybersecurity Specialist" data-description="Protects the software from cyber threats, ensuring data integrity, privacy, and compliance with security regulations such as HIPAA or GDPR." {{ $member->role == 'Cybersecurity Specialist' ? 'selected' : '' }}>Cybersecurity Specialist</option>
                         </select>
+                        <p class="roleDescription mt-2 text-gray-600"></p>
                     @endif
-                    <p class="roleDescription mt-2 text-gray-600"></p>
                 </div>
 
                 <div class="mb-4">
                     <x-input-label for="responsibilities_{{ $index }}" :value="__('Responsibilities')" />
                     <textarea name="responsibilities[{{ $index }}]" rows="3" required
-                              class="block w-full mt-1 border-gray-300 rounded-md shadow-sm">{{ $member->responsibilities }}</textarea>
+                              class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" {{ !$project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() ? 'readonly' : '' }}>{{ $member->responsibilities }}</textarea>
                     <x-input-error :messages="$errors->get('responsibilities.'.$index)" class="mt-2" />
                 </div>
 
-                @if ($member->role != 'Master')
+                @if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() &&  $member->role != 'Master')
                     <button type="button" onclick="confirmRemoveTeamMember(this)"
                             class="text-red-500 hover:text-red-700 font-semibold">
                         {{ __('Remove') }}
+                    </button>
+                    <!-- Button make master -->
+                    <button type="button" onclick="confirmMakeMaster(this)"
+                            class="inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 hover:text-black hover:font-bold focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300 float-right">
+                        {{ __('Make Master') }}
                     </button>
                 @endif
             </div>
@@ -61,16 +66,18 @@
         @endforelse
     </div>
     
-    <!-- Button per aggiungere nuovi membri -->
-    <button type="button" onclick="addTeamMember()"
-            class="mt-4 inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-600 focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300">
-        {{ __('Add More') }}
-    </button>
-
-    <!-- Button per salvare -->
-    <button type="submit" class="ms-4 mt-4 inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-600 focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300">
-        {{ __('Save Team Members') }}
-    </button>
+    @if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists())
+        <!-- Button per aggiungere nuovi membri -->
+        <button type="button" onclick="addTeamMember()"
+                class="mt-4 inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-600 focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300">
+            {{ __('Add More') }}
+        </button>
+        <!-- Button per salvare -->
+        <button type="submit" class="ml-4 mt-4 inline-flex items-center px-4 py-2 bg-blue-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-600 focus:outline-none focus:bg-blue-700 focus:ring focus:ring-blue-300">
+            {{ __('Save Team Members') }}
+        </button>
+        <span id="confirmationMessage" class="ml-4 text-green-500 font-semibold hidden">{{ __('Confirm the changes') }}</span>
+    @endif
 </form>
 
 <!-- Template per nuovi membri (fuori dal form) -->
@@ -117,26 +124,13 @@
     </div>
 </div>
 
-<!-- Modal to confirm removal -->
-<div id="confirmModal" class="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 hidden">
-    <div class="bg-white p-6 rounded-lg shadow-lg">
-        <p>{{ __('Are you sure you want to remove this team member?') }}</p>
-        <div class="mt-4 flex justify-end">
-            <button type="button" onclick="removeConfirmedTeamMember()"
-                    class="inline-flex items-center px-4 py-2 bg-green-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-600 focus:outline-none focus:bg-green-700 focus:ring focus:ring-green-300">
-                {{ __('Confirm') }}
-            </button>
-            <button type="button" onclick="closeConfirmModal()"
-                    class="ml-2 inline-flex items-center px-4 py-2 bg-red-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-600 focus:outline-none focus:bg-red-700 focus:ring focus:ring-red-300">
-                {{ __('Cancel') }}
-            </button>
-        </div>
-    </div>
-</div>
+<!-- Include il componente del modal di conferma -->
+<x-confirm-modal />
 
 <script>
     let newIndex = {{ $project->team()->count() }}; // Start new index after existing members
     let teamMemberToRemove = null;
+    let confirmActionCallback = null;
 
     function addTeamMember() {
         const container = document.getElementById('teamContainer');
@@ -156,6 +150,15 @@
 
     function confirmRemoveTeamMember(button) {
         teamMemberToRemove = button.closest('.team-entry');
+        document.getElementById('confirmModalText').textContent = '{{ __('Attention! Are you sure you want to remove this team member?') }}';
+        confirmActionCallback = removeConfirmedTeamMember;
+        document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function confirmMakeMaster(button) {
+        teamMemberToRemove = button.closest('.team-entry');
+        document.getElementById('confirmModalText').textContent = '{{ __('Attention! Are you sure you want to make this team member a master?') }}';
+        confirmActionCallback = makeMaster;
         document.getElementById('confirmModal').classList.remove('hidden');
     }
 
@@ -169,6 +172,16 @@
 
     function closeConfirmModal() {
         document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function confirmAction() {
+        if (confirmActionCallback) {
+            confirmActionCallback();
+            document.getElementById('confirmationMessage').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('confirmationMessage').classList.add('hidden');
+            }, 3000);
+        }
     }
 
     function showRoleDescription(event) {
@@ -185,4 +198,17 @@
         const descriptionElement = select.closest('.team-entry').querySelector('.roleDescription');
         descriptionElement.textContent = description;
     });
+
+    function makeMaster() {
+        const teamEntries = document.querySelectorAll('.team-entry');
+        teamEntries.forEach(entry => {
+            const roleSelect = entry.querySelector('select[name^="role"]');
+            if (roleSelect) {
+                roleSelect.value = 'Master';
+                roleSelect.disabled = true;
+                roleSelect.closest('.team-entry').querySelector('.roleDescription').textContent = '';
+            }
+        });
+        closeConfirmModal();
+    }
 </script>
