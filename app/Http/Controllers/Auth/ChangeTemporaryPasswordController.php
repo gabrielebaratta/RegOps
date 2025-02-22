@@ -40,7 +40,13 @@ class ChangeTemporaryPasswordController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->temporary_password, $user->password)) {
+        if (!$user) {
+            throw ValidationException::withMessages([
+                'email' => [__('The provided email does not match our records.')],
+            ]);
+        }
+
+        if (!Hash::check($request->temporary_password, $user->password)) {
             throw ValidationException::withMessages([
                 'temporary_password' => [__('The provided temporary password does not match our records.')],
             ]);
