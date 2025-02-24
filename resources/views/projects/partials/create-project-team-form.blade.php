@@ -156,10 +156,35 @@
     }
 
     function confirmMakeMaster(button) {
-        teamMemberToRemove = button.closest('.team-entry');
-        document.getElementById('confirmModalText').textContent = '{{ __('Attention! Are you sure you want to make this team member a master?') }}';
-        confirmActionCallback = makeMaster;
-        document.getElementById('confirmModal').classList.remove('hidden');
+    teamMemberToRemove = button.closest('.team-entry');
+    document.getElementById('confirmModalText').textContent = '{{ __('Attention! Are you sure you want to make this team member a master?') }}';
+    confirmActionCallback = makeMaster;
+    document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function makeMaster(button) {
+        if (teamMemberToRemove) {
+            const roleSelect = teamMemberToRemove.querySelector('select[name^="role"]');
+            if (roleSelect) {
+                let masterOption = Array.from(roleSelect.options).find(option => option.value === 'Master');
+                
+                // Se l'opzione 'Master' non esiste, la aggiungiamo
+                if (!masterOption) {
+                    masterOption = new Option('Master', 'Master');
+                    roleSelect.appendChild(masterOption);
+                    roleSelect.closest('.team-entry').querySelector('.roleDescription').style.display = 'none';
+                    closeConfirmModal();
+                }
+
+                roleSelect.value = 'Master';
+                
+                const responsibilities = teamMemberToRemove.querySelector('textarea[name^="responsibilities"]');
+                if (responsibilities) {
+                    responsibilities.textContent = 'Project Master';
+                }
+            }
+            teamMemberToRemove = null;
+        }
     }
 
     function removeConfirmedTeamMember() {
@@ -180,7 +205,7 @@
             document.getElementById('confirmationMessage').classList.remove('hidden');
             setTimeout(() => {
                 document.getElementById('confirmationMessage').classList.add('hidden');
-            }, 3000);
+            }, 6000);
         }
     }
 
@@ -199,16 +224,4 @@
         descriptionElement.textContent = description;
     });
 
-    function makeMaster() {
-        const teamEntries = document.querySelectorAll('.team-entry');
-        teamEntries.forEach(entry => {
-            const roleSelect = entry.querySelector('select[name^="role"]');
-            if (roleSelect) {
-                roleSelect.value = 'Master';
-                roleSelect.disabled = true;
-                roleSelect.closest('.team-entry').querySelector('.roleDescription').textContent = '';
-            }
-        });
-        closeConfirmModal();
-    }
 </script>
