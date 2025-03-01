@@ -16,7 +16,7 @@ return new class extends Migration
             $table->tinyText("name")->nullable(false);
             $table->tinyText("role")->nullable(false);
             $table->tinyText("responsibilities")->nullable(false);
-            $table->string("email")->unique(); // Aggiunta colonna email con UNIQUE
+            $table->string("email"); // Email del membro del team NO UNIQUE
             $table->unsignedBigInteger('project_id'); // Colonna chiave esterna
             $table->foreign('project_id')->references('id')->on('projects')->onDelete('cascade');
             $table->timestamps();

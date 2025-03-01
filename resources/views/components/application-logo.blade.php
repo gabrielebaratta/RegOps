@@ -1,1 +1,1 @@
-<img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-60 w-auto mt-12"/>
+<img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-40 w-auto -mt-14"/>
