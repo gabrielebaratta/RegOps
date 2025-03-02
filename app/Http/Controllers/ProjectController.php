@@ -17,6 +17,7 @@ use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Auth;
 
 class ProjectController extends Controller
 {
@@ -29,8 +30,7 @@ class ProjectController extends Controller
             'user' => $request->user(),
         ]);
     }
-
-
+    
     /**
      * Show the form for creating a new resource.
      */
@@ -212,5 +212,51 @@ class ProjectController extends Controller
 
     }
 
+    public function dashboard(Request $request): View
+    {
+        $projects = Project::all();
+        $projectNames = $projects->pluck('name');
+        $teamMembersCount = $projects->map(function ($project) {
+            return $project->team()->count();
+        });
 
+        $userCount = $request->user()->count();
+        $projectsCount = $request->user()->project()->count(); //progetti-membro
+        $favoriteProjects = $request->user()->favoriteProjects; 
+
+        return view('dashboard', [
+            'user' => $request->user(),
+            'projectNames' => $projectNames,
+            'teamMembersCount' => $teamMembersCount,
+            'userCount' => $userCount,
+            'projectsCount' => $projectsCount, // variabile passata alla vista
+            'projects' => $projects, 
+            'favoriteProjects' => $favoriteProjects 
+        ]);
+    }
+
+    public function toggleFavorite(Project $project)
+    {
+        $user = Auth::user();
+        if ($user->favoriteProjects->contains($project->id)) {
+            $user->favoriteProjects()->detach($project->id);
+        } else {
+            $user->favoriteProjects()->attach($project->id);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function favoriteProject(Request $request)
+    {
+        $request->validate([
+            'favoriteProjects' => 'required|array',
+            'favoriteProjects.*' => 'exists:projects,id',
+        ]);
+
+        $user = Auth::user();
+        $user->favoriteProjects()->sync($request->favoriteProjects);
+
+        return redirect()->route('dashboard')->with('status', 'Favorite projects updated!');
+    }
 }

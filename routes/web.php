@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutRolesController;
 use App\Http\Controllers\Auth\ChangeTemporaryPasswordController;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -24,13 +25,18 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/dashboard', [ProjectController::class, 'dashboard'])->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::post('/dashboard/favorite-project', [ProjectController::class, 'favoriteProject'])->name('dashboard.favoriteProject');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/about-roles', [AboutRolesController::class, 'index'])->name('about.roles');
+Route::get('/roles', [AboutRolesController::class, 'index'])->name('roles');
+Route::get('/roles/settings', [AboutRolesController::class, 'settings'])->name('roles.settings');
 
 Route::post('/temporary-password-notification', [TemporaryPasswordNotificationController::class, 'store'])
     ->middleware(['auth', 'throttle:6,1'])
@@ -38,6 +44,8 @@ Route::post('/temporary-password-notification', [TemporaryPasswordNotificationCo
 
 Route::get('/password/change-temporary', [ChangeTemporaryPasswordController::class, 'showChangeForm'])->name('password.change-temporary');
 Route::post('/password/change-temporary', [ChangeTemporaryPasswordController::class, 'change'])->name('password.update-temporary');
+
+Route::post('/projects/{project}/toggle-favorite', [ProjectController::class, 'toggleFavorite'])->name('projects.toggleFavorite');
 
 Route::prefix("projects")->middleware(['auth'])->group(function () {
     Route::get("/", [ProjectController::class, 'index'])->name("project.index");
