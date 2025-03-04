@@ -42,11 +42,12 @@
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                             <!-- recupero id progetti preferiti -->
                             @php
-                                $favoriteProjectIds = $user->favoriteProjects->pluck('id')->implode(', ');
+                                $favoriteProjectIds = $user->favoriteProjects ? $user->favoriteProjects->pluck('id')->implode(', ') : '';
                             @endphp
-                            <!-- se ci sono proggetti preferiti li ordino per primi -->
-                            <!-- altrimenti ordino per data di creazione -->
-                            @forelse ($user->project()->when($favoriteProjectIds, function ($query, $favoriteProjectIds) {
+
+                            @forelse ($user->project()->orWhereHas('team', function ($query) use ($user) {
+                                $query->where('email', $user->email);
+                            })->when($favoriteProjectIds, function ($query, $favoriteProjectIds) {
                                 return $query->orderByRaw('FIELD(id, ' . $favoriteProjectIds . ') DESC');
                             })->orderBy('created_at', 'desc')->get() as $project)
                                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">

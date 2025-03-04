@@ -13,9 +13,17 @@ class PullRequestController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index($id, $version)
+    public function index(Request $request, $id, $version)
     {
-        $project = Project::findOrFail($id);
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->orWhereHas('team', function ($query) use ($user) {
+                          $query->where('email', $user->email);
+                      });
+            })
+            ->firstOrFail();
         $version = $project->version()->findOrFail($version);
         return View('projects.project-pull-request-index', ['project' => $project, 'version' => $version]);
     }

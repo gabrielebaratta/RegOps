@@ -57,4 +57,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Project::class, 'user_favorite_projects');
     }
+
+    public function teamProjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'team_user', 'user_id', 'project_id');
+    }
 }

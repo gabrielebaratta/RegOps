@@ -34,7 +34,17 @@ class TeamController extends Controller
     {
         $projectId = $request->input("project_id");
         $versionId = $request->input("version_id");
-    
+
+        $user = $request->user();
+        $project = Project::where('id', $projectId)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
+
         $request->validate([
             'name.*' => 'nullable|string|max:255', // Consentire l'input 
             'email.*' => 'nullable|email|max:255', // Consentire l'input vuoto
@@ -42,8 +52,6 @@ class TeamController extends Controller
             'responsibilities.*' => 'nullable|string', // Consentire l'input vuoto
         ]);
     
-        $project = $request->user()->project()->findOrFail($projectId);
-
         // Verifica se l'utente autenticato è un "Master"
         if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists()) {
         
@@ -53,7 +61,7 @@ class TeamController extends Controller
         
             // Controlla se ci sono membri da aggiungere
             if (empty($request->name)) {
-                return redirect()->route('project.show', [$projectId, $versionId])
+                return redirect()->route('roles.settings', [$projectId, $versionId])
                     ->with('info', 'No team members were added.'); // Messaggio informativo
             }
         
@@ -105,10 +113,10 @@ class TeamController extends Controller
                 $project->team()->where('id', $id)->delete();
             }
         
-            return redirect()->route('project.show', [$projectId, $versionId])
+            return redirect()->route('roles.settings', [$projectId, $versionId])
                 ->with('success', 'Team members saved successfully.');
         } else {
-            return redirect()->route('project.show', [$projectId, $versionId])
+            return redirect()->route('roles.settings', [$projectId, $versionId])
             ->with('error', 'You do not have permission to modify team members.');
         }
         

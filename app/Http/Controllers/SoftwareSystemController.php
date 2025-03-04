@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project; // Aggiungi questa riga
 use App\Models\SoftwareSystem;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +14,15 @@ class SoftwareSystemController extends Controller
      */
     public function index(Request $request, $id, $version = null): View
     {
-        $project = $request->user()->project()->findOrFail($id);
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
         if(!is_null($version))
             $version = $project->version()->findOrFail($version);
         else

@@ -168,7 +168,7 @@
             if (roleSelect) {
                 let masterOption = Array.from(roleSelect.options).find(option => option.value === 'Master');
                 
-                // Se l'opzione 'Master' non esiste, la aggiungiamo
+                // Se l'opzione 'Master' non esiste, la aggiungo
                 if (!masterOption) {
                     masterOption = new Option('Master', 'Master');
                     roleSelect.appendChild(masterOption);
