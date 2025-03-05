@@ -82,9 +82,8 @@
                             @csrf
                             <input type="hidden" name="project_id" value="{{ $project->id }}">
                             <input type="hidden" name="versionId" id="projectId" value="{{ isset($version) ? $version : $project->version()->latest()->first()->id }}">
-
-                            <div class="px-6 py-3 flex justify-between items-center">
-                                <h3 class="text-left text-lg font-medium text-gray-900 dark:text-gray-200">
+                            <div class="px-6 py-3 flex justify-between items-center bg-gray-800 text-white rounded-md">
+                                <h3 class="text-left text-lg font-medium">
                                     {{ $project->name }}
                                 </h3>
                                 @if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists())

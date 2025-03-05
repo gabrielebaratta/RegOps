@@ -34,7 +34,7 @@
             <main class="flex-grow flex justify-center items-center">
                 <div class="flex justify-between items-center w-full max-w-5xl mx-auto px-6 py-3">
                     <div class="flex justify-start">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-1000">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-1000 -ml-72">
                     </div>
 
                     <div class="flex items-center space-x-4">
@@ -42,12 +42,12 @@
                             @auth
                                 <div class="flex justify-center w-full">
                                     <a href="{{ url('/dashboard') }}"
-                                    class="px-8 py-3 text-white rounded-xl font-bold bg-blue-900 hover:bg-blue-700 transition text-lg mt-5 mr-24">
+                                    class="px-8 py-3 text-white rounded-xl font-bold bg-blue-900 hover:bg-blue-700 transition text-lg mt-5 mr-24 whitespace-nowrap">
                                         Go to Dashboard
                                     </a>
                                 </div>
                             @else
-                            <div class="bg-gray-100 p-6 rounded-lg shadow-lg">
+                            <div class="bg-gray-100 p-6 rounded-lg shadow-lg -ml-72">
                                 <form method="POST" action="{{ route('login') }}">
                                     @csrf
 
@@ -78,21 +78,22 @@
                                         </label>
                                     </div>
 
-                                    <div class="flex items-center justify-end mt-4">
+                                    <div class="flex flex-col items-center justify-center mt-4 space-y-4">
                                         @if (Route::has('password.request'))
                                             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
                                                 {{ __('Forgot your password?') }}
                                             </a>
                                         @endif
 
-                                        <x-primary-button class="ms-3">
+                                        <x-primary-button class="px-10 text-lg">
                                             {{ __('Log in') }}
                                         </x-primary-button>
                                     </div>
-                                    <div class="mt-4">
+                                    <div class="mt-4 text-center">
                                         @if (Route::has('register'))
-                                        <a href="{{ route('register') }}" class="font-bold text-black underline">
-                                            Don’t have an account yet? Sign up now!
+                                            Don’t have an account yet? <br>
+                                            <a href="{{ route('register') }}" class="font-bold text-black underline">
+                                            Sign up now!
                                         </a>
                                         @endif
                                     </div>
@@ -106,7 +107,7 @@
 
             <!-- Footer -->
             <footer class="py-4 text-center text-sm text-white bg-blue-900">
-                © 2025 RegOps. All rights reserved.
+                © 2025 RegOps <em>by Collab</em>. All rights reserved.
             </footer>
         </div>
 
