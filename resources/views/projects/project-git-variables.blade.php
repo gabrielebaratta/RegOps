@@ -41,8 +41,8 @@
             </div>
             <div>
                 <x-input-label for="Project ID in GitLab" :value="__('Project ID in GitLab')" />
-                <x-text-input id="external_id" name="external_id" type="url" class="mt-1 block w-full" :value="old('external_id')" required />
-                <x-input-error class="mt-2" :messages="$errors->get('external_id')" />
+                <x-text-input id="external_id" name="external_id" type="number" min="0" class="mt-1 block w-full" :value="old('external_id')" required />
+                <x-input-error class="mt-2" :messages="$errors->get('external_id')"/>
             </div>
 
             <!-- Bottoni di azione -->

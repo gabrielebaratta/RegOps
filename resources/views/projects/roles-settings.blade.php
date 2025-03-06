@@ -185,7 +185,11 @@
 <x-confirm-modal />
 
 <script>
-    let newIndex = {{ $project->team()->count() }}; // Start new index after existing members
+    @if ($user->project()->orWhereHas('team', function ($query) use ($user) {
+        $query->where('email', $user->email);
+    })->count() > 0)
+        let newIndex = {{ $project->team()->count() }}; // Start new index after existing members
+    @endif
     let teamMemberToRemove = null;
     let confirmActionCallback = null;
 
