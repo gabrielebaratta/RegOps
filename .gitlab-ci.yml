@@ -1,0 +1,40 @@
+stages:
+  - generate
+  - commit_changes
+
+# Job per analizzare i tag e inviare i dati all'API
+analyze_and_send:
+  stage: generate
+  image: python:3.8
+  before_script:
+    - pip install gitpython requests
+  script:
+    - git fetch origin
+    - git pull http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+    #- git rebase origin/main  # Recupera i branch remoti
+    - git checkout $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # Checkout del branch corrente
+    - python3 tag-analyzer.py  # Lo script invia la richiesta all'API e aggiorna i file
+    - git add .
+    - git status
+  artifacts:
+    paths:
+      - ./
+    expire_in: 30 minutes
+  only:
+    - merge_requests
+  
+# Job per fare il commit e il push dei file aggiornati
+commit_and_push:
+  stage: commit_changes
+  script:
+    - git fetch http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git
+    - git status
+    - git config --global user.email "ci-bot@example.com"
+    - git config --global user.name "CI Bot"
+    - git add .
+    - git diff-index --quiet HEAD || (git commit -m "Aggiornamento automatico da CI" && git push http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME)
+  dependencies:
+    - analyze_and_send
+  only:
+    - merge_requests
+
