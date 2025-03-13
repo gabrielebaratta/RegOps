@@ -1,8 +1,8 @@
 <x-app-layout>
-
     <div class="sm:ml-48 ml-0 py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Lista verticale -->
+            <div class="space-y-6">
                 <!-- Rettangolo 1 -->
                 <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg transform transition-transform duration-300 hover:scale-105 hover:border-black border-2">
                     <h2 class="text-xl font-bold mb-4">Software Engineer</h2>

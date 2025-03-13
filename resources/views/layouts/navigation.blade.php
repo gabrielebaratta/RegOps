@@ -13,24 +13,24 @@
 
             <!-- Top Navigation Links -->
             <div class="flex-grow mt-8 flex flex-col space-y-2">
-                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-center">
+                <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900">
                     {{ __('Dashboard') }}
                 </x-nav-link>
-                <x-nav-link :href="route('project.index')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-center">
+                <x-nav-link :href="route('project.index')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900">
                     {{ __('Projects') }}
                 </x-nav-link>
                 <div x-data="{ open: false }" class="relative">
-                    <button @click="open = ! open" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-center w-full flex items-center justify-between">
+                    <button @click="open = ! open" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 w-full flex items-center justify-between">
                         {{ __('Roles') }}
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                         </svg>
                     </button>
                     <div x-show="open" @click.away="open = false" class="ml-4 mt-2 space-y-1">
-                        <x-nav-link :href="route('roles.settings')" :active="request()->routeIs('roles.settings')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-center">
+                        <x-nav-link :href="route('roles.settings')" :active="request()->routeIs('roles.settings')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900">
                             {{ __('Settings Roles') }}
                         </x-nav-link>
-                        <x-nav-link :href="route('roles')" :active="request()->routeIs('roles.overview')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-center">
+                        <x-nav-link :href="route('roles')" :active="request()->routeIs('roles.overview')" class="block py-2.5 px-3 rounded transition duration-200 hover:bg-gray-100 text-gray-700 hover:text-gray-900">
                             {{ __('Roles Overview') }}
                         </x-nav-link>
                     </div>
