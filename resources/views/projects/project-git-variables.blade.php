@@ -35,7 +35,7 @@
 
             <!-- Address URL -->
             <div>
-                <x-input-label for="address_url" :value="__('Address URL')" />
+                <x-input-label for="address_url" :value="__('Address URL, istanza di GitLab es: http://localhost:10')" />
                 <x-text-input id="address_url" name="address_url" type="url" class="mt-1 block w-full" :value="old('address_url')" required />
                 <x-input-error class="mt-2" :messages="$errors->get('address_url')" />
             </div>
