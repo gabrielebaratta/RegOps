@@ -42,22 +42,46 @@ pull_request_data = {
 
 # Cerca i tag nei file della pull request
 for commit in commits:
-    for file in commit.stats.files.keys():
-        try:
-            with open(file, 'r', encoding='utf-8') as f:
-                content = f.read()
-                matches = tag_pattern.findall(content)
-                for match in matches:
-                    tag_type, name, description, req_type = match
-                    tags_data[tag_type].append({
-                        "name": name,
-                        "description": description,
-                        "type": req_type,
-                        "file_path": file
-                    })
-        except FileNotFoundError:
-            print(f"File {file} non trovato, probabilmente eliminato o rinominato.")
+    try:
+        commit_found = False  # Flag per sapere se almeno un file è stato trovato
+        missing_files = []  # Lista dei file mancanti per il commit
+        files_found = []  # Lista dei file validi che sono stati processati
 
+        for file in commit.stats.files.keys():
+            try:
+                # Prova ad aprire e leggere il file
+                with open(file, 'r', encoding='utf-8', errors='ignore') as f:
+                    content = f.read()
+                    matches = tag_pattern.findall(content)
+                    for match in matches:
+                        tag_type, name, description, req_type = match
+                        tags_data[tag_type].append({
+                            "name": name,
+                            "description": description,
+                            "type": req_type,
+                            "file_path": file
+                        })
+                    files_found.append(file)  # Aggiungi il file ai file trovati
+                commit_found = True  # Se almeno un file è stato trovato, metti il flag su True
+
+            except FileNotFoundError:
+                # Aggiungi il file alla lista dei mancanti
+                missing_files.append(file)
+
+        # Se nessun file è stato elaborato o tutti i file sono mancanti, continua comunque
+        if not commit_found:
+            if missing_files:
+                print(f"Commit {commit.hexsha} non contiene file validi. File mancanti: {', '.join(missing_files)}.")
+            else:
+                print(f"Commit {commit.hexsha} non contiene file da analizzare.")
+        else:
+            # Se ci sono file validi, elenca quali sono stati elaborati
+            print(f"Commit {commit.hexsha} contiene i seguenti file analizzati: {', '.join(files_found)}")
+
+    except GitCommandError as e:
+        print(f"Errore nel commit {commit.hexsha}: {e}. Commit ignorato.")
+        continue  # Ignora il commit e passa al successivo
+    
 # Prepara i dati da inviare a Laravel
 data_to_send = {
     "pull_request": pull_request_data,
@@ -66,7 +90,6 @@ data_to_send = {
 
 # Invio dei dati a Laravel
 response = requests.post(LARAVEL_API_URL, json=data_to_send, headers=headers)
-
 
 if response.status_code == 200:
     # Processa la risposta JSON
@@ -99,4 +122,3 @@ if response.status_code == 200:
 else:
     print(f"Errore: {response.status_code}")
     print(response.json())
-

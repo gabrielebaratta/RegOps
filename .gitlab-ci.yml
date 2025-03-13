@@ -13,7 +13,7 @@ analyze_and_send:
     - git pull http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
     #- git rebase origin/main  # Recupera i branch remoti
     - git checkout $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # Checkout del branch corrente
-    - python3 tag-analyzer.py  # Lo script invia la richiesta all'API e aggiorna i file
+    - python3 .tag-analyzer.py  # Lo script invia la richiesta all'API e aggiorna i file
     - git add .
     - git status
   artifacts:
@@ -37,4 +37,3 @@ commit_and_push:
     - analyze_and_send
   only:
     - merge_requests
-
