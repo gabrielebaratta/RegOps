@@ -29,10 +29,10 @@ commit_and_push:
   script:
     - git fetch http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git
     - git status
-    - git config --global user.email "ci-bot@example.com"
-    - git config --global user.name "CI Bot"
+    - git config --global user.email "regops-bot@example.com"
+    - git config --global user.name "RegOps Bot"
     - git add .
-    - git diff-index --quiet HEAD || (git commit -m "Aggiornamento automatico da CI" && git push http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME)
+    - git diff-index --quiet HEAD || (git commit -m "Aggiornamento automatico da RegOps Bot" && git push http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME)
   dependencies:
     - analyze_and_send
   only:
