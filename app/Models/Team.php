@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Team extends Model
 {
     protected $fillable = [
-        'name',
+        'firstname',
+        'lastname',
         'email',    
         'role',
         'responsibilities',

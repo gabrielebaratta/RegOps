@@ -61,7 +61,7 @@
                                         {{ $project->created_at->format('Y-m-d') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $project->team()->where('role', 'Master')->pluck('name')->implode(', ') }}
+                                        {{ $project->team()->where('role', 'Master')->pluck('firstname')->implode(', ') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <button class="text-yellow-500 hover:text-yellow-700" onclick="toggleFavorite({{ $project->id }})">

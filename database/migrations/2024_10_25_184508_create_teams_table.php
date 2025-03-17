@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('teams', function (Blueprint $table) {
             $table->id();
-            $table->tinyText("name")->nullable(false);
+            $table->tinyText("firstname")->nullable(false);
+            $table->tinyText("lastname")->nullable(false);
             $table->tinyText("role")->nullable(false);
             $table->tinyText("responsibilities")->nullable(false);
             $table->string("email"); // Email del membro del team NO UNIQUE

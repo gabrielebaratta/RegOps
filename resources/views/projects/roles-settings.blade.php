@@ -3,7 +3,11 @@
     <template id="newMemberTemplate">
         <tr class="team-entry hover:bg-gray-50 transition duration-200">
             <td class="border px-4 py-2 rounded-l-lg">
-                <input type="text" name="name[]" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" required />
+                <input type="text" name="firstname[]" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" required />
+                <x-input-error :messages="$errors->get('name[]')" class="mt-2 text-red-500 text-sm" />
+            </td>
+            <td class="border px-4 py-2 rounded-l-lg">
+                <input type="text" name="lastname[]" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm" required />
                 <x-input-error :messages="$errors->get('name[]')" class="mt-2 text-red-500 text-sm" />
             </td>
             <td class="border px-4 py-2">
@@ -108,19 +112,25 @@
                                 <table class="min-w-full bg-white">
                                     <thead>
                                         <tr>
-                                            <th class="py-2 w-1/5">{{ __('Team Member Name') }}</th>
-                                            <th class="py-2 w-1/5">{{ __('Email') }}</th>
-                                            <th class="py-2 w-1/5">{{ __('Role') }}</th>
-                                            <th class="py-2 w-1/5">{{ __('Responsibilities') }}</th>
-                                            <th class="py-2 w-1/5">{{ __('Actions') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('First Name') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('Last Name') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('Email') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('Role') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('Responsibilities') }}</th>
+                                            <th class="py-2 w-1/6">{{ __('Actions') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse ($project->team()->get() as $index => $member)
                                         <tr class="team-entry hover:bg-gray-50 transition duration-200">
+                                             <td class="border px-4 py-2 rounded-l-lg w-1/5">
+                                                <span id="firstname-{{ $project->id }}-{{ $index }}" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm bg-gray-100 p-2 text-gray-700">{{ $member->firstname }}</span>
+                                                <input type="hidden" name="firstname[{{ $index }}]" value="{{ $member->firstname }}" />
+                                                <x-input-error :messages="$errors->get('name.'.$index)" class="mt-2 text-red-500 text-sm" />
+                                            </td>
                                             <td class="border px-4 py-2 rounded-l-lg w-1/5">
-                                                <span id="name-{{ $project->id }}-{{ $index }}" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm bg-gray-100 p-2 text-gray-700">{{ $member->name }}</span>
-                                                <input type="hidden" name="name[{{ $index }}]" value="{{ $member->name }}" />
+                                                <span id="lastname-{{ $project->id }}-{{ $index }}" class="block w-full mt-1 border-gray-300 rounded-md shadow-sm bg-gray-100 p-2 text-gray-700">{{ $member->lastname }}</span>
+                                                <input type="hidden" name="lastname[{{ $index }}]" value="{{ $member->lastname }}" />
                                                 <x-input-error :messages="$errors->get('name.'.$index)" class="mt-2 text-red-500 text-sm" />
                                             </td>
                                             <td class="border px-4 py-2 w-1/5">
@@ -142,7 +152,7 @@
                                                 <x-input-error :messages="$errors->get('responsibilities.'.$index)" class="mt-2 text-red-500 text-sm" />
                                             </td>
                                             <td class="border px-4 py-2 rounded-r-lg w-1/5">
-                                                @if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() &&  $member->role != 'Master')
+                                                @if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists() &&  $member->role != 'Master' )
                                                     <div class="flex justify-between">
                                                         <div class="flex space-x-2">
                                                             <button type="button" onclick="openEditModal('{{ $project->id }}-{{ $index }}')" class="text-gray-700 hover:text-gray-900">
@@ -198,7 +208,8 @@
         const template = document.getElementById('newMemberTemplate').content.cloneNode(true);
 
         // Assign new index to the inputs
-        template.querySelector('input[name="name[]"]').setAttribute('name', `name[${newIndex}]`);
+        template.querySelector('input[name="firstname[]"]').setAttribute('name', `firstname[${newIndex}]`);
+        template.querySelector('input[name="lastname[]"]').setAttribute('name', `lastname[${newIndex}]`);
         template.querySelector('select[name="role[]"]').setAttribute('name', `role[${newIndex}]`);
         template.querySelector('input[name="email[]"]').setAttribute('name', `email[${newIndex}]`);
         template.querySelector('textarea[name="responsibilities[]"]').setAttribute('name', `responsibilities[${newIndex}]`);
@@ -396,8 +407,12 @@
                             <input type="hidden" name="project_id" value="{{ $project->id }}">
                             <input type="hidden" name="versionId" id="projectId" value="{{ isset($version) ? $version : $project->version()->latest()->first()->id }}">
                             <div class="mb-4">
-                                <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
-                                <input type="text" name="name[{{ $index }}]" value="{{ $member->name }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                                <label for="firstname" class="block text-sm font-medium text-gray-700">First Name</label>
+                                <input type="text" name="firstname[{{ $index }}]" value="{{ $member->firstname }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                            </div>
+                            <div class="mb-4">
+                                <label for="lastname" class="block text-sm font-medium text-gray-700">Last Name</label>
+                                <input type="text" name="lastname[{{ $index }}]" value="{{ $member->lastname }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
                             </div>
                             <div class="mb-4">
                                 <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
