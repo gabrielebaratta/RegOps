@@ -5,8 +5,8 @@ from git import Repo
 from git.exc import GitCommandError
 
 # Configurazioni
-LARAVEL_API_TOKEN = os.getenv("REGOPS_API_TOKEN")
-LARAVEL_API_URL = os.getenv("REGOPS_API_ENTRY")
+REGOPS_API_TOKEN = os.getenv("REGOPS_API_TOKEN")
+REGOPS_API_URL = os.getenv("REGOPS_API_ENTRY")
 BRANCH_NAME = os.getenv("CI_MERGE_REQUEST_SOURCE_BRANCH_NAME")  # Nome del branch della pull request
 headers = {
     "Authorization": f"Bearer {REGOPS_API_TOKEN}",
@@ -14,7 +14,7 @@ headers = {
     "Accept": "application/json"
 }
 
-print(f"LARAVEL_API_URL: {REGOPS_API_URL}")  # Stampa l'URL per il debug
+print(f"REGOPS: {REGOPS_API_URL}")  # Stampa l'URL per il debug
 
 if REGOPS_API_URL is None or REGOPS_API_URL == "":
     print("L'URL dell'API non è stato impostato correttamente.")
