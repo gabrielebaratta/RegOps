@@ -392,7 +392,7 @@
         }, 6000);
     }
 </script>
-
+<!--HAZ-1::001::PROVA::PROVA::END-->
 <!-- Modale per la modifica del membro del team -->
 @foreach ($user->project()->orWhereHas('team', function ($query) use ($user) {
     $query->where('email', $user->email);
