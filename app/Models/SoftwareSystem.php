@@ -12,7 +12,8 @@ class SoftwareSystem extends Model
     protected $fillable = [
         'name',
         'description',
-        'project_id'
+        'project_id',
+        'color', // Aggiungi il campo color
     ];
 
     public function requirement(): HasMany
