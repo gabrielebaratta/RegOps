@@ -167,29 +167,55 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 
 Se hai ulteriori domande o problemi, fai riferimento alla [documentazione ufficiale di Laravel](https://laravel.com/docs).
 
-## Installazione con DockerFile
+# Installazione con Docker
 
-Verifica di aver installato [Docker] (https://docs.docker.com/get-started/get-docker/)
-
-Esegui i seguenti comandi:
+Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-docker/)
 
 1. **Esegui il seguente comando per installare tutte le immagini necessarie per i conteiner**
    
    Questo comando costruirà le immagini Docker per l'applicazione (Gitlab, GitlabRunner, PHP, MySQL e Nginx), usando il Dockerfile e le configurazioni definite nel docker-compose.yml.
 
    ```bash
-  docker-compose build
-  ```
----
+   docker-compose build
+   ```
+
 
 2. **Una volta che le immagini sono state costruiti avvia i contenitori in modalità detached (in background)**
 
    ```bash
-  docker-compose up -d
-  ```
+   docker-compose up -d
+   ```
 ---
 
-3. **Nella bash del contenitore regops_app in esecuzione eseguire i seguenti comandi:**
+
+3. **Configura il file `.env`**
+
+   Copia il file `.env.example` e rinominalo come `.env`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. **Configura il database e altre impostazioni**
+
+   Apri il file `.env` e modifica le seguenti variabili:
+
+   - **Nome del database**:
+     ```env
+     DB_DATABASE
+     ```
+   - **Variabili del database di default sono impostate per l'installazione normale**:
+     ```env
+     DB_HOST
+     DB_USERNAME
+     DB_PASSWORD
+     ```
+   - **URL dell'applicazione** (assicurati che sia corretto):
+     ```env
+     APP_URL=http://localhost
+     ```
+
+## Nella bash del container `regops_app` in esecuzione esegui i seguenti comandi:
 
   Per generare la chiave dell'app:
 
@@ -202,7 +228,7 @@ Esegui i seguenti comandi:
   php artisan migrate
   ```
 
-  Per generare la ultima versione dei file statici javascript e css:
+  Per generare l'ultima versione dei file statici javascript e css:
 
    ```bash
   npm run build
@@ -215,7 +241,19 @@ Esegui i seguenti comandi:
   ```
 ---
 
-4. **Altri comandi utili:**
+## Il progetto è disponibile su `http:localhost:8000` 
+   
+   Per risolvere gli errori di tipo ERROR 404 o 403 Gateway, usare la bash del Container Nginx e impostare i permessi con i comandi:
+
+   ```bash
+   chmod -R 755 /var/www/html/public/build
+   ```
+
+   ```bash
+   chmod -R 755 /var/www/html/public/
+   ```
+
+***Altri comandi utili:***
 
   Per fermare i Container:
 
@@ -223,9 +261,63 @@ Esegui i seguenti comandi:
   docker-compose stop
   ```
 
-   Per rimuovere i volumi contenente i dati associati ai Container:
+   Per rimuovere i volumi contenenti i dati associati ai Container (CANCELLA TUTTI I DATI):
    ```bash
   docker-compose down --volumes
   ```
+---
 
-## Accedere a Gitlab con la password generata la primo avvio e configurare un Gitlab Runner
+## Configurazione GitLab
+
+**Accedi a Gitlab su `http:localhost:80`**
+
+   - username: root
+   - password: configurata di default al primo avvio di GitLab, si trova nel volume `regops_gitlab_config`,
+               nel file `initial_root_password`, NB: IL FILE SI ELIMINA IN AUTOMATICO DOPO 24H.
+
+   - Creare un Personal Access, Token abilitare gli import e importare il progetto;
+
+   **Configura un'istanza Runner**
+   
+   - Nella sezione Runner di GitLab crea una nuova istanza, assegna un nome al runner;
+   - Nella bash del container `regops_gitlab_runner` esegui i seguenti comandi:
+
+      ```bash
+      gitlab-runner register
+      ```
+      Inserire l'istanza di gitlab usa l'hostname definito nel file docker-compose.yml:
+
+      ```bash
+      http://gitlab
+      ```
+
+      Inserire il nome del runner (uguale a quello definito in GitLab):
+
+      ```bash
+      regops_runner
+      ```
+      Inserire l'esecutore:
+
+      ```bash
+      docker
+      ```
+
+      Inserire l'immagine Docker di default:
+
+      ```bash
+      python:3.8
+      ```
+   **Configura le variabili su GitLab per la pipeline CI/CD**
+
+   - CI_PROJECT_PATH: è del tipo root/myproject;
+   - CI_PUSH_TOKEN: Personal Access Token di Gitlab;
+   - CI_SERVER_HOST: l'hostname del servizo GitLab;
+   - REGOPS_API_ENTRY: URL rilasciato dalla piattaforma nella sezione Configure Git (anche qui utilizzare l'hostname);
+   - REGOPS_API_TOKEN: token rilasciato dalla piattaforma dopo aver inserito Personal Access Token, hostaname dell'istanza GitLab, e l'id del progetto.
+
+
+
+      
+
+
+
