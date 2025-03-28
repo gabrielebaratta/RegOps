@@ -101,7 +101,7 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
    php artisan migrate
    ```
 
-8. **Compila i file frontend** (opzionale, ma consigliato per le risorse come CSS e JavaScript):
+8. **Compila i file frontend** (consigliato per le risorse come CSS e JavaScript):
 
    ```bash
    npm run dev
