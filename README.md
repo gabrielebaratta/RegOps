@@ -275,7 +275,7 @@ Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-doc
    - password: configurata di default al primo avvio di GitLab, si trova nel volume `regops_gitlab_config`,
                nel file `initial_root_password`, NB: IL FILE SI ELIMINA IN AUTOMATICO DOPO 24H.
 
-   - Creare un Personal Access, Token abilitare gli import e importare il progetto;
+   - Creare un Personal Access Token, abilitare gli import e importare il progetto;
 
    **Configura un'istanza Runner**
    
