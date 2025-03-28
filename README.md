@@ -166,3 +166,66 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 - `routes/app` contiene gli URI 
 
 Se hai ulteriori domande o problemi, fai riferimento alla [documentazione ufficiale di Laravel](https://laravel.com/docs).
+
+## Installazione con DockerFile
+
+Verifica di aver installato [Docker] (https://docs.docker.com/get-started/get-docker/)
+
+Esegui i seguenti comandi:
+
+1. **Esegui il seguente comando per installare tutte le immagini necessarie per i conteiner**
+   
+   Questo comando costruirà le immagini Docker per l'applicazione (Gitlab, GitlabRunner, PHP, MySQL e Nginx), usando il Dockerfile e le configurazioni definite nel docker-compose.yml.
+
+   ```bash
+  docker-compose build
+  ```
+---
+
+2. **Una volta che le immagini sono state costruiti avvia i contenitori in modalità detached (in background)**
+
+   ```bash
+  docker-compose up -d
+  ```
+---
+
+3. **Nella bash del contenitore regops_app in esecuzione eseguire i seguenti comandi:**
+
+  Per generare la chiave dell'app:
+
+  ```bash
+  php artisan key:generate
+  ```
+
+  Per eseguire le migrazioni del database:
+  ```bash
+  php artisan migrate
+  ```
+
+  Per generare la ultima versione dei file statici javascript e css:
+
+   ```bash
+  npm run build
+  ```
+
+  Opzionale per la modalità sviluppo:
+
+  ```bash
+  npm run dev
+  ```
+---
+
+4. **Altri comandi utili:**
+
+  Per fermare i Container:
+
+   ```bash
+  docker-compose stop
+  ```
+
+   Per rimuovere i volumi contenente i dati associati ai Container:
+   ```bash
+  docker-compose down --volumes
+  ```
+
+## Accedere a Gitlab con la password generata la primo avvio e configurare un Gitlab Runner
