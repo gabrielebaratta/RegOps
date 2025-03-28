@@ -171,6 +171,11 @@ Se hai ulteriori domande o problemi, fai riferimento alla [documentazione uffici
 
 Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-docker/)
 
+   ```bash
+   git clone <repository-url>
+   cd <repository-directory>
+   ```
+
 1. **Esegui il seguente comando per installare tutte le immagini necessarie per i container**
    
    Questo comando costruirà le immagini Docker per l'applicazione (Gitlab, GitlabRunner, PHP, MySQL e Nginx), usando il Dockerfile e le configurazioni definite nel docker-compose.yml.
