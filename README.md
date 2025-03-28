@@ -313,7 +313,7 @@ Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-doc
    - CI_PUSH_TOKEN: Personal Access Token di Gitlab;
    - CI_SERVER_HOST: l'hostname del servizo GitLab;
    - REGOPS_API_ENTRY: URL rilasciato dalla piattaforma nella sezione Configure Git (anche qui utilizzare l'hostname);
-   - REGOPS_API_TOKEN: token rilasciato dalla piattaforma dopo aver inserito Personal Access Token, hostaname dell'istanza GitLab, e l'id del progetto.
+   - REGOPS_API_TOKEN: token rilasciato dalla piattaforma dopo aver inserito Personal Access Token, hostname dell'istanza GitLab, e l'id del progetto.
 
 
 
