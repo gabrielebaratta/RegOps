@@ -32,7 +32,7 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 
 ---
 
-## Installazione
+## Installazione No Docker
 
 1. **Clona il repository**
 
@@ -171,7 +171,7 @@ Se hai ulteriori domande o problemi, fai riferimento alla [documentazione uffici
 
 Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-docker/)
 
-1. **Esegui il seguente comando per installare tutte le immagini necessarie per i conteiner**
+1. **Esegui il seguente comando per installare tutte le immagini necessarie per i container**
    
    Questo comando costruirà le immagini Docker per l'applicazione (Gitlab, GitlabRunner, PHP, MySQL e Nginx), usando il Dockerfile e le configurazioni definite nel docker-compose.yml.
 
