@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Notifications\TemporaryPasswordNotification;
 
 class TeamController extends Controller
 {
@@ -31,41 +34,101 @@ class TeamController extends Controller
     {
         $projectId = $request->input("project_id");
         $versionId = $request->input("version_id");
-
+    
+        $user = $request->user();
+        $project = Project::where('id', $projectId)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
+    
         $request->validate([
-            'name.*' => 'nullable|string|max:255', // Consentire l'input vuoto
-            'role.*' => 'nullable|string|max:255', // Consentire l'input vuoto
-            'responsibilities.*' => 'nullable|string', // Consentire l'input vuoto
+            'firstname.*' => 'nullable|string|max:255', 
+            'lastname.*' => 'nullable|string|max:255',
+            'email.*' => 'nullable|email|max:255',
+            'role.*' => 'nullable|string|max:255',
+            'responsibilities.*' => 'nullable|string',
         ]);
-
-        $project = $request->user()->project()->findOrFail($projectId);
-
-        // Elimina tutti i membri esistenti del team
-        $project->team()->delete();
-
-        // Controlla se ci sono membri da aggiungere
-        if (empty($request->name)) {
-            return redirect()->route('project.show', $projectId, $versionId)
-                ->with('info', 'No team members were added.'); // Messaggio informativo
-        }
-
-        // Aggiungi i nuovi membri del team
-        foreach ($request->name as $index => $name) {
-            // Verifica che il nome non sia vuoto
-            if (!empty($name)) {
-                $project->team()->create([
-                    'name' => $name,
-                    'role' => $request->role[$index] ?? null, // Assegna il ruolo, se disponibile
-                    'responsibilities' => $request->responsibilities[$index] ?? null, // Assegna responsabilità, se disponibile
-                ]);
+    
+        // Verifica se l'utente autenticato è un "Master"
+        if ($project->team()->where('email', auth()->user()->email)->where('role', 'Master')->exists()) {
+    
+            // Recupera gli ID dei membri esistenti
+            $existingMembers = $project->team()->pluck('id', 'email')->toArray();
+    
+            // Controlla se ci sono membri
+            if (empty($request->firstname)) {
+                return redirect()->route('roles.settings', [$projectId, $versionId])
+                    ->with('info', 'No team members were added.');
             }
-        }
-
-        return redirect()->route('project.show', [$projectId, $versionId])
-            ->with('success', 'Team members saved successfully.');
+    
+            // Aggiungi i nuovi membri del team e aggiorna quelli esistenti
+            foreach ($request->firstname as $index => $firstname) {
+                if (!empty($firstname)) {
+                    // Verifica se il membro del team esiste già
+                    $existingMember = $project->team()->where('email', $request->email[$index])->first();
+                    if ($existingMember) {
+                        // Aggiorna il membro esistente
+                        $existingMember->update([
+                            'firstname' => $firstname,
+                            'lastname' => $request->lastname[$index] ?? null,
+                            'role' => $request->role[$index] ?? null,
+                            'responsibilities' => $request->responsibilities[$index] ?? null,
+                        ]);
+                        // Rimuovi l'email dall'array degli esistenti per evitare la cancellazione
+                        unset($existingMembers[$request->email[$index]]);
+                    } else {
+                        // Crea un nuovo membro del team
+                        $project->team()->create([
+                            'firstname' => $firstname,
+                            'lastname' => $request->lastname[$index] ?? null,
+                            'role' => $request->role[$index] ?? null,
+                            'email' => $request->email[$index] ?? null,
+                            'responsibilities' => $request->responsibilities[$index] ?? null,
+                        ]);
+                    }
+                }
+    
+                // Crea un nuovo utente e invia una notifica con una password temporanea
+                if (!empty($request->email[$index])) {
+                    $temporaryPassword = Str::random(10);
+                    $user = User::where('email', $request->email[$index])->first();
+                    if (!$user) {
+                        // Crea un nuovo utente
+                        $user = User::create([
+                            'firstname' => $firstname,
+                            'lastname' => $request->lastname[$index] ?? null,
+                            'email' => $request->email[$index],
+                            'password' => bcrypt($temporaryPassword),
+                        ]);
+                        // Invia notifica email temporanea
+                        $user->notify(new TemporaryPasswordNotification($temporaryPassword));
+                    }
+                }
+            }
+    
+            // Rimuovi i membri del team che non sono più presenti nella nuova richiesta
+            $emailsInRequest = array_filter($request->email); // Prendi solo email non vuote
+            $membersToDelete = $project->team()->whereNotIn('email', $emailsInRequest)->get();
+    
+            foreach ($membersToDelete as $member) {
+                // Assicurati di non eliminare membri con il ruolo 'Master' per sicurezza
+                if ($member->role !== 'Master') {
+                    $member->delete();
+                }
+            }
+    
+            return redirect()->route('roles.settings', [$projectId, $versionId])
+                ->with('success', 'Team members saved successfully.');
+        } 
+        
+        return redirect()->route('roles.settings', [$projectId, $versionId])
+            ->with('error', 'You do not have permission to modify team members.');
     }
-
-
+    
     /**
      * Display the specified resource.
      */

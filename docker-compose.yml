@@ -1,0 +1,104 @@
+services:
+  # Servizio per GitLab (togliere i commenti se non è già installato)
+  gitlab:
+    image: gitlab/gitlab-ce:17.7.7-ce.0
+    container_name: regops_gitlab
+    hostname: gitlab
+    restart: always
+    environment:
+      GITLAB_OMNIBUS_CONFIG: "external_url 'http://gitlab-regops'"
+    ports:
+      - "443:443"
+      - "80:80"
+      - "22:22"
+    volumes:
+      - gitlab_config:/etc/gitlab
+      - gitlab_logs:/var/log/gitlab
+      - gitlab_data:/var/opt/gitlab
+    shm_size: '256m'
+    networks:
+      - app_network
+  
+  # Servizio per Laravel (PHP-FPM)
+  laravel:
+    build:
+      context: .
+    container_name: regops_app
+    restart: always
+    depends_on:
+      - mysql  # Laravel dipende solo da MySQL
+    environment:
+      DB_CONNECTION: ${DB_CONNECTION}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./:/var/www/html
+    expose:
+      - "9000"  # PHP-FPM ascolta su questa porta
+    networks:
+      - app_network
+
+  # Servizio per MySQL
+  mysql:
+    image: mysql:8.0  # versione stabile
+    container_name: regops_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "${DB_PORT}:3306"  # La porta è mappata alla variabile definita in .env
+    networks:
+      - app_network
+
+  # Servizio per Nginx
+  nginx:
+    image: nginx:latest
+    container_name: regops_nginx
+    restart: always
+    depends_on:
+      - laravel
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./:/var/www/html
+    ports:
+      - "8000:8000"
+    networks:
+      - app_network
+
+  # Servizio per GitLab Runner
+  gitlab-runner:
+    image: gitlab/gitlab-runner:latest
+    container_name: regops_gitlab_runner
+    restart: always
+    depends_on:
+      - gitlab
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - gitlab_runner_config:/etc/gitlab-runner
+    networks:
+      - app_network
+
+volumes:
+  mysql_data:
+    driver: local
+  gitlab_config:
+    driver: local
+  gitlab_logs:
+    driver: local
+  gitlab_data:
+    driver: local
+  gitlab_runner_config:
+    driver: local
+
+# Definizione della rete per evitare errori
+networks:
+  app_network:
+    driver: bridge

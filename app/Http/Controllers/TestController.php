@@ -14,9 +14,17 @@ class TestController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index($id, $version)
+    public function index($id, $version, Request $request)
     {
-        $project = Project::findOrFail($id);
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
         $version = $project->version()->findOrFail($version);
         return View('projects.project-test-index', ['project' => $project, 'version' => $version]);
     }
@@ -40,9 +48,17 @@ class TestController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id, $version, $testId)
+    public function show($id, $version, $testId, Request $request)
     {
-        $project = Project::findOrFail($id);
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
         $version = $project->version()->findOrFail($version);
         $test = $version->test()->findOrFail($testId);
         return View('projects.project-test-show', ['project' => $project, 'version' => $version, 'test' => $test]);

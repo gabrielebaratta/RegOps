@@ -29,19 +29,6 @@
             </div>
 
             <div class="p-4 bg-white shadow sm:rounded-lg mt-4">
-                <h2 class="text-2xl">{{__("Project Team")}}</h2>
-
-                <x-collapsible>
-                    <x-slot name="button">
-                        <h2 class="font-bold text-lg">
-                            {{__("Project Team Members")}}
-                        </h2>
-                    </x-slot>
-                    <x-slot name="content">@include('projects.partials.create-project-team-form', ['project' => $project, 'version' => $version])</x-slot>
-                </x-collapsible>
-            </div>
-
-            <div class="p-4 bg-white shadow sm:rounded-lg mt-4">
                 <h2 class="text-2xl">{{__("Used Programming Languages")}}</h2>
                 <p class="py-2">{{__("List the languages you’ll be using, including compiler and language versions")}}</p>
                 <x-collapsible>

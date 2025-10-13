@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project; // Aggiungi questa riga
 use App\Models\SoftwareSystem;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +14,15 @@ class SoftwareSystemController extends Controller
      */
     public function index(Request $request, $id, $version = null): View
     {
-        $project = $request->user()->project()->findOrFail($id);
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
         if(!is_null($version))
             $version = $project->version()->findOrFail($version);
         else
@@ -37,31 +46,51 @@ class SoftwareSystemController extends Controller
      */
     public function store(Request $request, $id)
     {
-
         $project = $request->user()->project()->findOrFail($id);
-
+    
         // Valida i dati della richiesta
         $validated = $request->validate([
             'name.*' => 'required|string|max:255',
             'description.*' => 'required|string',
+            'color.*' => 'required|string|max:7', // Aggiungi la validazione per il campo color
         ]);
-
+    
+        // Ottieni tutti gli ID dei software system esistenti per questo progetto
+        $existingSystemIds = $project->softwareSystem()->pluck('id')->toArray();
+    
+        // Array per memorizzare gli ID dei software system che vengono mantenuti
+        $updatedSystemIds = [];
+    
         // Itera attraverso i software systems e salvali
-        foreach ($validated['name'] as $index => $name) {
-            // Assicurati che esista una descrizione corrispondente
-            if (isset($validated['description'][$index])) {
-                $project->softwareSystem()->updateOrCreate(
-                    [
-                        'name' => $name,
-                    ],
-                    [
-                        'description' => $validated['description'][$index],
-                    ]
-                );
+        if (isset($validated['name'])) {
+            foreach ($validated['name'] as $index => $name) {
+                // Assicurati che esista una descrizione corrispondente
+                if (isset($validated['description'][$index])) {
+                    // Cerca un software system esistente con lo stesso nome
+                    $system = $project->softwareSystem()->updateOrCreate(
+                        [
+                            'name' => $name,
+                        ],
+                        [
+                            'description' => $validated['description'][$index],
+                            'color' => $validated['color'][$index], // Salva il colore
+                        ]
+                    );
+    
+                    // Aggiungi l'ID del software system all'array degli ID mantenuti
+                    $updatedSystemIds[] = $system->id;
+                }
             }
         }
-
-
+    
+        // Trova i software system che non sono più presenti nella richiesta
+        $systemsToDelete = array_diff($existingSystemIds, $updatedSystemIds);
+    
+        // Elimina i software system che non sono più necessari
+        if (!empty($systemsToDelete)) {
+            $project->softwareSystem()->whereIn('id', $systemsToDelete)->delete();
+        }
+    
         // Ritorna una risposta di successo
         return redirect()->route('project.software.system', [$project->id])
             ->with('status', 'software-system-created');

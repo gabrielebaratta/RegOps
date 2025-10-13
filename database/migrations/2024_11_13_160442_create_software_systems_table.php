@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->tinyText('name');
             $table->text('description');
+            $table->string('color')->default('#f3f4f6'); // Aggiungi la colonna per il colore
             $table->unsignedBigInteger('project_id')->nullable(); // Aggiungi la colonna per la chiave esterna
             $table->foreign('project_id')->references('id')->on('projects')->onDelete('cascade'); // Chiave esterna
             $table->timestamps();
