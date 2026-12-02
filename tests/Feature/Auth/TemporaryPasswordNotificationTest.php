@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Tests\TestCase;
 use App\Notifications\TemporaryPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,12 +26,7 @@ class TemporaryPasswordNotificationTest extends TestCase
         $notification = new TemporaryPasswordNotification($temporaryPassword);
 
         // Crea un oggetto notifiable fittizio per il test
-        $notifiable = new class {
-            public function routeNotificationForMail()
-            {
-                return 'test@example.com';
-            }
-        };
+        $notifiable = User::factory()->make(['email' => 'test@example.com']);
 
         // Ottiene il messaggio email dalla notifica
         $mailMessage = $notification->toMail($notifiable);
@@ -39,6 +35,6 @@ class TemporaryPasswordNotificationTest extends TestCase
         $this->assertInstanceOf(MailMessage::class, $mailMessage);
         
         // Verifica che il messaggio email contenga la password temporanea
-        $this->assertStringContainsString('Your temporary password is: ' . $temporaryPassword, $mailMessage->render());
+        $this->assertStringContainsString('Your temporary password is: ' . $temporaryPassword, (string) $mailMessage->render());
     }
 }

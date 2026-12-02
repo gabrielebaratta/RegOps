@@ -1,0 +1,54 @@
+# Dipendenze
+/node_modules/
+/vendor/
+
+# Configurazioni locali e credenziali
+.env
+.env.*
+!.env.example
+.envrc
+.envrc.local
+auth.json
+.npmrc
+.my.cnf
+.mylogin.cnf
+/.aws/
+/.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# File generati da Laravel e Vite
+/public/build/
+/public/hot
+
+# Cache e log
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/.phpunit.cache/
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+/.cache/
+
+# Database locali e relativi file ausiliari
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# File locali
+.DS_Store
+Thumbs.db

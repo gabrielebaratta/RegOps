@@ -13,12 +13,11 @@ class GitController extends Controller
     public function tag(Request $request, $id)
     {
 
-        Log::info('Richiesta HTTP ricevuta', [
-           // 'url' => $request->fullUrl(),
-           // 'method' => $request->method(),
-            //'headers' => $request->headers->all(),
-            'body' => $request->all(), // Può contenere i dati del corpo della richiesta
-        ]);
+        // 'url' => $request->fullUrl(),
+        // 'method' => $request->method(),
+        //'headers' => $request->headers->all(),
+        // Il payload è omesso dal log. Può contenere i dati del corpo della richiesta.
+        Log::info('Richiesta HTTP ricevuta');
 
         $project = $request->user()->project()->findOrFail($id);
 

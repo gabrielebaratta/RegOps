@@ -2,15 +2,25 @@ stages:
   - generate
   - commit_changes
 
+variables:
+  FF_GIT_URLS_WITHOUT_TOKENS: "true"
+
 # Job per analizzare i tag e inviare i dati all'API
 analyze_and_send:
   stage: generate
   image: python:3.8
   before_script:
     - pip install gitpython requests
+    - &gitlab_remote_setup |
+      gitlab_repository_url="${CI_SERVER_URL%/}/${CI_PROJECT_PATH}.git"
+      gitlab_credential_helper='!f() { set +x; if [ "$1" = get ]; then printf "username=oauth2\npassword=%s\n" "$CI_PUSH_TOKEN"; fi; }; f'
+      gitlab_git() {
+        GIT_TERMINAL_PROMPT=0 GIT_TRACE_REDACT=1 git -c credential.helper= \
+          -c "credential.${gitlab_repository_url}.helper=${gitlab_credential_helper}" "$@"
+      }
   script:
     - git fetch origin
-    - git pull http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+    - gitlab_git pull "$gitlab_repository_url" "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
     #- git rebase origin/main  # Recupera i branch remoti
     - git checkout $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  # Checkout del branch corrente
     - python3 .tag-analyzer.py  # Lo script invia la richiesta all'API e aggiorna i file
@@ -19,6 +29,9 @@ analyze_and_send:
   artifacts:
     paths:
       - ./
+    exclude:
+      - .git
+      - .git/**/*
     expire_in: 30 minutes
   only:
     - merge_requests
@@ -26,13 +39,15 @@ analyze_and_send:
 # Job per fare il commit e il push dei file aggiornati
 commit_and_push:
   stage: commit_changes
+  before_script:
+    - *gitlab_remote_setup
   script:
-    - git fetch http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git
+    - gitlab_git fetch "$gitlab_repository_url"
     - git status
     - git config --global user.email "regops-bot@example.com"
     - git config --global user.name "RegOps Bot"
     - git add .
-    - git diff-index --quiet HEAD || (git commit -m "Aggiornamento automatico da RegOps Bot" && git push http://oauth2:$CI_PUSH_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME)
+    - git diff-index --quiet HEAD || (git commit -m "Aggiornamento automatico da RegOps Bot" && gitlab_git push "$gitlab_repository_url" "HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME")
   dependencies:
     - analyze_and_send
   only:

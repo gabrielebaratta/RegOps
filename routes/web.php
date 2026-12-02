@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DesignPhaseController;
 use App\Http\Controllers\DevelopmentSoftwareController;
+use App\Http\Controllers\HazardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgrammingLanguageController;
 use App\Http\Controllers\ProjectController;
@@ -15,6 +16,7 @@ use App\Models\Project;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutRolesController;
 use App\Http\Controllers\Auth\ChangeTemporaryPasswordController;
+use App\Http\Controllers\Auth\TemporaryPasswordNotificationController;
 
 
 Route::get('/', function () {
@@ -66,6 +68,8 @@ Route::prefix("projects")->middleware(['auth'])->group(function () {
             Route::get("/tests/", [TestController::class, 'index'])->name("project.test.index");
             Route::get("/tests/{testId}", [TestController::class, 'show'])->name("project.test.show");
             Route::post("/tests/{testId}", [TestController::class, 'update'])->name("project.test.update");
+
+            Route::get("/hazards/", [HazardController::class, 'index'])->name("project.hazard.index");
 
             Route::get("/pull_request/{pullRequestId}", [PullRequestController::class, 'approve'])->name("project.pullRequest.approve");
             Route::get("/pull_request/", [PullRequestController::class, 'index'])->name("project.pullRequest.index");

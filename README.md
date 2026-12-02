@@ -1,6 +1,6 @@
-# LaravelSamdCoplianceManager Project Setup Guide
+# RegOps
 
-Questo documento ti guiderà passo passo nell'installazione e configurazione del progetto Laravel. Assicurati di seguire tutti i passaggi per far funzionare correttamente l'applicazione.
+RegOps-modificato usa Laravel 13.44.1 con PHP 8.4.2, Composer 2.11.2 e Apache con `mod_php` in Docker Compose. L'applicazione risponde su [localhost:8001](http://localhost:8001). Le versioni delle dipendenze e le modifiche della migrazione sono in [MIGRATION.md](MIGRATION.md).
 
 ---
 
@@ -8,9 +8,8 @@ Questo documento ti guiderà passo passo nell'installazione e configurazione del
 
 Per eseguire il progetto, devi installare i seguenti strumenti:
 
-1. **PHP** (>= 8.2) e tutte le estensioni richieste: 
+1. **PHP** (^8.4) con le estensioni richieste.
 
-    PHP >= 8.2,  
     Ctype PHP Extension,   
     cURL PHP Extension,  
     DOM PHP Extension,   
@@ -26,7 +25,7 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
     XML PHP Extension,  
 
 2. **Composer** (Dependency Manager per PHP)
-3. **Apache** o un altro server compatibile (es. Nginx)
+3. **Apache** con `mod_php` per l’avvio tramite virtual host
 4. **MySQL** o un altro database supportato
 5. **Node.js** (per gestire i pacchetti frontend con npm)
 
@@ -57,25 +56,30 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 
 4. **Configura il file `.env`**
 
-   Copia il file `.env.example` e rinominalo come `.env`:
+   Copia `env.example` in `.env` se `.env` non esiste già.
 
    ```bash
-   cp .env.example .env
+   test -e .env || cp env.example .env
    ```
+   In PowerShell usa `if (-not (Test-Path .env)) { Copy-Item env.example .env }`.
 
 5. **Configura il database e altre impostazioni**
 
-   Apri il file `.env` e modifica le seguenti variabili:
+   Crea uno schema MySQL e un utente applicativo con accesso allo schema. Apri il file `.env` e imposta i valori corrispondenti:
 
-   - **Nome del database**:
+   - **Connessione e nome del database**:
      ```env
-     DB_DATABASE=nome_database
+     DB_CONNECTION=mysql
+     DB_HOST=localhost
+     DB_PORT=3306
+     DB_DATABASE=regops
      ```
    - **Username e password del database**:
      ```env
-     DB_USERNAME=tuo_username
-     DB_PASSWORD=tua_password
+     DB_USERNAME=regops_user
+     DB_PASSWORD=<password-dell-utente-applicativo>
      ```
+     Sostituisci il segnaposto con la password assegnata all'utente. `DB_ROOT_PASSWORD` può restare vuota per l'installazione senza Docker.
    - **URL dell'applicazione** (assicurati che sia corretto):
      ```env
      APP_URL=http://localhost
@@ -125,9 +129,29 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 
    Il progetto sarà disponibile su `http://localhost:8000`.
 
-2. **(Opzionale) Configura Apache o Nginx**
+2. **(Opzionale) Configura Apache**
 
-   Per eseguire il progetto su Apache, configura il tuo file di virtual host puntando alla directory `public/` del progetto.
+   Nel virtual host imposta `DocumentRoot` su `public/`, abilita `mod_php`, `mod_rewrite` e `mod_headers` e consenti le direttive `FileInfo` di `public/.htaccess`.
+
+---
+
+## Dipendenze Laravel con Docker Compose
+
+Il servizio `laravel` monta il codice di lavoro in `/var/www/html` e usa il volume Docker `laravel_vendor` per `/var/www/html/vendor`. Lo sviluppo del codice rimane sul bind mount. Il `vendor` locale resta disponibile per gli strumenti sull'host.
+
+Al primo avvio Docker popola un volume nuovo con le dipendenze presenti nell'immagine. Prima di avviare Apache, il servizio controlla le impronte di `composer.json` e `composer.lock`. Se l'impronta è assente o è cambiata, esegue `composer install` e ricostruisce il manifest Laravel dei pacchetti con l'utente `www-data`. Una nuova impronta viene registrata solo dopo il completamento di entrambi i passaggi.
+
+Dopo una modifica a `composer.lock` o `composer.json`, dalla radice di RegOps-modificato ricrea solo Laravel usando l'immagine locale già presente. Se usi la cache di configurazione e cambiano i provider dei pacchetti, esegui prima `docker compose exec --user www-data -T laravel php artisan config:clear` sul container corrente.
+
+```bash
+docker compose up -d --no-deps --no-build --pull never --force-recreate laravel
+```
+
+Verifica `http://localhost:8001/up` prima di riprendere il lavoro. Se usi le cache Laravel di configurazione, eventi o rotte, rigenera quelle attive dopo un cambio dei pacchetti con i comandi Artisan `config:cache`, `event:cache` e `route:cache` come `www-data`. Dentro il container, `www-data` deve poter leggere `vendor/autoload.php` e scrivere in `bootstrap/cache`, `storage/framework/views` e `storage/logs`.
+
+Per tornare al `vendor` della copia di lavoro, verifica che le dipendenze sull'host corrispondano al lockfile. Rimuovi da Compose il mount `laravel_vendor`, il blocco `command` del servizio Laravel e la definizione del volume. Esegui di nuovo il comando precedente. Il contenuto del volume Docker resta disponibile per un ripristino successivo.
+
+OPcache rivalida i timestamp ogni 2 secondi e dispone di 128 MiB di memoria. `bootstrap/cache` e `storage/framework/views` usano il bind mount del progetto.
 
 ---
 
@@ -145,17 +169,18 @@ Per eseguire il progetto, devi installare i seguenti strumenti:
 
 ---
 
-## Note aggiuntive
+## Controlli con Docker Compose
 
-- **Per aggiornare le dipendenze**:
-  ```bash
-  composer update
-  ```
+Esegui dalla cartella `RegOps-modificato`.
 
-- **Per eseguire i test** (se sono stati configurati):
-  ```bash
-  php artisan test
-  ```
+```bash
+docker compose exec -T laravel php artisan --version
+docker compose exec -T laravel composer validate --strict
+docker compose exec -T laravel composer check-platform-reqs
+docker compose exec -T laravel composer audit --locked
+```
+
+La suite usa `RefreshDatabase`. Predisponi uno schema MySQL vuoto e dedicato ai test e verifica la connessione prima di eseguire la suite. La procedura e i comandi sono nella [sezione sui test isolati](MIGRATION.md#test-isolati).
 
 ---
 
@@ -169,160 +194,106 @@ Se hai ulteriori domande o problemi, fai riferimento alla [documentazione uffici
 
 # Installazione con Docker
 
-Verifica di aver installato [Docker](https://docs.docker.com/get-started/get-docker/)
+Esegui i comandi dalla cartella `RegOps-modificato`, con Docker e il plugin Docker Compose.
 
-   ```bash
-   git clone <repository-url>
-   cd <repository-directory>
-   ```
+## Architettura e indirizzi
 
-1. **Esegui il seguente comando per installare tutte le immagini necessarie per i container**
-   
-   Questo comando costruirà le immagini Docker per l'applicazione (Gitlab, GitlabRunner, PHP, MySQL e Nginx), usando il Dockerfile e le configurazioni definite nel docker-compose.yml.
+RegOps-originale serve Laravel sulla porta host `8000` con Nginx e PHP-FPM via FastCGI. RegOps-modificato usa il servizio `laravel` con l’immagine `php:8.4.2-apache` e pubblica `8001:80`. Apache esegue PHP tramite `mod_php` e abilita `mod_rewrite` e `mod_headers`. Il virtual host in `apache.conf` serve `/var/www/html/public`. Il servizio Nginx di RegOps e la porta PHP-FPM `9000` sono stati rimossi.
 
-   ```bash
-   docker-compose build
-   ```
+| Servizio | Dal computer host | Dalla rete Docker |
+| --- | --- | --- |
+| RegOps | `http://localhost:8001` | `http://laravel` |
+| GitLab HTTP | `http://gitlab-regops-apache.test:8081` | `http://gitlab-regops-apache.test:8081` |
+| GitLab SSH | `gitlab-regops-apache.test:2222` | `gitlab:22` |
+| MySQL | `127.0.0.1:3307` | `mysql:3306` |
 
+Il progetto Compose `regops-apache` usa la rete `regops-apache_app_network`. I volumi di MySQL, GitLab e GitLab Runner appartengono a questo progetto Compose. Il database Laravel è `regops_apache`. GitLab CE (`17.7.7-ce.0`), GitLab Runner (`v17.7.1`) e MySQL (`8.0`) hanno servizi dedicati.
 
-2. **Una volta che le immagini sono state costruiti avvia i contenitori in modalità detached (in background)**
+## Prima installazione e avvio di RegOps
 
-   ```bash
-   docker-compose up -d
-   ```
----
+Copia `env.example` in `.env` solo se `.env` non esiste già. Per una nuova installazione, imposta i valori seguenti e sostituisci i due segnaposto con password robuste e distinte. `DB_USERNAME` deve essere un utente applicativo distinto da `root`.
 
+```env
+APP_URL=http://localhost:8001
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=regops_apache
+DB_USERNAME=regops_user
+DB_PASSWORD=<password-dell-utente-applicativo>
+DB_ROOT_PASSWORD=<password-dell-utente-root>
+SESSION_COOKIE=regops_apache_session
+```
 
-3. **Configura il file `.env`**
+MySQL usa questi valori per creare lo schema e gli account quando il volume dati è vuoto. Se il volume è già inizializzato, usa le credenziali esistenti.
 
-   Copia il file `.env.example` e rinominalo come `.env`:
+```bash
+docker compose -p regops-apache config --quiet
+docker compose -p regops-apache up -d --build laravel mysql
+docker compose -p regops-apache ps
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+Il bind mount `./:/var/www/html` rende visibile nel container la copia locale del progetto. Il servizio prepara le dipendenze PHP nel volume `laravel_vendor` all'avvio. Installa le dipendenze frontend nel servizio `laravel`:
 
-4. **Configura il database e altre impostazioni**
+```bash
+docker compose -p regops-apache exec laravel npm install
+```
 
-   Apri il file `.env` e modifica le seguenti variabili:
+Se devi ripetere manualmente l'installazione delle dipendenze PHP, esegui:
 
-   - **Nome del database**:
-     ```env
-     DB_DATABASE
-     ```
-   - **Variabili del database di default sono impostate per l'installazione normale**:
-     ```env
-     DB_HOST
-     DB_USERNAME
-     DB_PASSWORD
-     ```
-   - **URL dell'applicazione** (assicurati che sia corretto):
-     ```env
-     APP_URL=http://localhost
-     ```
+```bash
+docker compose -p regops-apache exec --user www-data -e COMPOSER_HOME=/tmp/regops-composer laravel composer install
+```
 
-## Nella bash del container `regops_app` in esecuzione esegui i seguenti comandi:
+Genera `APP_KEY` solo su una nuova installazione con chiave vuota. Quando MySQL è pronto, applica le migrazioni al database del progetto modificato e compila gli asset Vite in `public/build`.
 
-  Per generare la chiave dell'app:
+```bash
+docker compose -p regops-apache exec laravel php artisan key:generate
+docker compose -p regops-apache exec laravel php artisan migrate
+docker compose -p regops-apache exec laravel npm run build
+```
 
-  ```bash
-  php artisan key:generate
-  ```
+Per consultare i log di Apache usa `docker compose -p regops-apache logs --tail 100 laravel`. Per fermare questo stack conservando i volumi usa `docker compose -p regops-apache stop`.
 
-  Per eseguire le migrazioni del database:
-  ```bash
-  php artisan migrate
-  ```
+## Riavvio di un ambiente già configurato
 
-  Per generare l'ultima versione dei file statici javascript e css:
+Se i container esistono già e sono fermi, riavviali dalla cartella `RegOps-modificato`.
 
-   ```bash
-  npm run build
-  ```
+```bash
+docker compose -p regops-apache start laravel mysql
+docker compose -p regops-apache ps
+```
 
-  Opzionale per la modalità sviluppo:
+Se usi anche GitLab, avvia `gitlab` e, quando è pronto, `gitlab-runner`.
 
-  ```bash
-  npm run dev
-  ```
----
+```bash
+docker compose -p regops-apache start gitlab
+docker compose -p regops-apache start gitlab-runner
+```
 
-## Il progetto è disponibile su `http:localhost:8000` 
-   
-   Per risolvere gli errori di tipo ERROR 404 o 403 Gateway, usare la bash del Container Nginx e impostare i permessi con i comandi:
+`start` riutilizza i container e i volumi esistenti. Usa lo stesso `.env` e conserva la chiave applicativa già configurata.
 
-   ```bash
-   chmod -R 755 /var/www/html/public/build
-   ```
+## Configurazione GitLab e Runner
 
-   ```bash
-   chmod -R 755 /var/www/html/public/
-   ```
+Sul computer host associa `gitlab-regops-apache.test` a `127.0.0.1` nel file hosts. Usa `http://gitlab-regops-apache.test:8081` nel browser, in **Configure GIT** di RegOps e per registrare il Runner. Il nome coincide con `external_url` e con l’alias DNS nella rete Docker.
 
-***Altri comandi utili:***
+```bash
+docker compose -p regops-apache up -d gitlab
+```
 
-  Per fermare i Container:
+Quando GitLab è pronto, accedi con l’utente `root` e la password iniziale in `/etc/gitlab/initial_root_password` se il file è ancora disponibile. Crea o importa il repository e crea un Runner dedicato al progetto.
 
-   ```bash
-  docker-compose stop
-  ```
+```bash
+docker compose -p regops-apache up -d --no-deps gitlab-runner
+docker compose -p regops-apache exec gitlab-runner gitlab-runner register
+```
 
-   Per rimuovere i volumi contenenti i dati associati ai Container (CANCELLA TUTTI I DATI):
-   ```bash
-  docker-compose down --volumes
-  ```
----
+Inserisci il token di autenticazione `glrt-` al prompt di registrazione. Scegli l’executor `docker` e l’immagine predefinita `python:3.8`. Nel `config.toml` del volume del Runner, imposta `network_mode = "regops-apache_app_network"` nella sezione `[runners.docker]`. Verifica che il Runner risulti online nel progetto.
 
-## Configurazione GitLab
+In **Configure GIT**, inserisci il PAT GitLab, l’URL dell’istanza e l’ID del progetto GitLab. Copia il token Sanctum dal riquadro **Personal Secret Token** subito dopo la generazione. Configura le seguenti variabili nel progetto GitLab.
 
-**Accedi a Gitlab su `http:localhost:80`**
+- `CI_PUSH_TOKEN` è il PAT GitLab con scope `write_repository`. Salvalo come variabile mascherata.
+- `REGOPS_API_ENTRY` usa l’URL interno `http://laravel/api/git/v1/<id-progetto-regops>/tag`.
+- `REGOPS_API_TOKEN` è il token Sanctum completo nel formato `ID|segreto`, senza prefisso `Bearer`. Salvalo come variabile mascherata.
 
-   - username: root
-   - password: configurata di default al primo avvio di GitLab, si trova nel volume `regops_gitlab_config`,
-               nel file `initial_root_password`, NB: IL FILE SI ELIMINA IN AUTOMATICO DOPO 24H.
-
-   - Creare un Personal Access Token, abilitare gli import e importare il progetto;
-
-   **Configura un'istanza Runner**
-   
-   - Nella sezione Runner di GitLab crea una nuova istanza, assegna un nome al runner;
-   - Nella bash del container `regops_gitlab_runner` esegui i seguenti comandi:
-
-      ```bash
-      gitlab-runner register
-      ```
-      Inserire l'istanza di gitlab usa l'hostname definito nel file docker-compose.yml:
-
-      ```bash
-      http://gitlab
-      ```
-
-      Inserire il nome del runner (uguale a quello definito in GitLab):
-
-      ```bash
-      regops_runner
-      ```
-      Inserire l'esecutore:
-
-      ```bash
-      docker
-      ```
-
-      Inserire l'immagine Docker di default:
-
-      ```bash
-      python:3.8
-      ```
-   **Configura le variabili su GitLab per la pipeline CI/CD**
-
-   - CI_PROJECT_PATH: è del tipo root/myproject;
-   - CI_PUSH_TOKEN: Personal Access Token di Gitlab;
-   - CI_SERVER_HOST: l'hostname del servizo GitLab;
-   - REGOPS_API_ENTRY: URL rilasciato dalla piattaforma nella sezione Configure Git (anche qui utilizzare l'hostname);
-   - REGOPS_API_TOKEN: token rilasciato dalla piattaforma dopo aver inserito Personal Access Token, hostname dell'istanza GitLab, e l'id del progetto.
-
-
-
-      
-
-
-
+Per una MR sul branch di prova non protetto, le variabili necessarie devono essere disponibili a quel branch. GitLab fornisce automaticamente `CI_SERVER_URL` e `CI_PROJECT_PATH`.

@@ -5,7 +5,10 @@ from git import Repo
 from git.exc import GitCommandError
 
 # Configurazioni
-REGOPS_API_TOKEN = os.getenv("REGOPS_API_TOKEN")
+REGOPS_API_TOKEN = os.getenv("REGOPS_API_TOKEN", "")
+if not REGOPS_API_TOKEN.strip():
+    raise SystemExit("REGOPS_API_TOKEN mancante.")
+
 REGOPS_API_URL = os.getenv("REGOPS_API_ENTRY")
 BRANCH_NAME = os.getenv("CI_MERGE_REQUEST_SOURCE_BRANCH_NAME")  # Nome del branch della pull request
 headers = {
@@ -13,8 +16,6 @@ headers = {
     "Content-Type": "application/json",
     "Accept": "application/json"
 }
-
-print(f"REGOPS: {REGOPS_API_URL}")  # Stampa l'URL per il debug
 
 if REGOPS_API_URL is None or REGOPS_API_URL == "":
     print("L'URL dell'API non è stato impostato correttamente.")
@@ -120,5 +121,4 @@ if response.status_code == 200:
                 print(f"File {file_path} non trovato, probabilmente eliminato o rinominato.")
 
 else:
-    print(f"Errore: {response.status_code}")
-    print(response.json())
+    raise SystemExit(f"Errore HTTP {response.status_code} dall'API RegOps.")

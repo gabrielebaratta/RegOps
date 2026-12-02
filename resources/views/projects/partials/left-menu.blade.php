@@ -26,7 +26,7 @@
         Software Tests
     </x-elemento-nav>
 
-    <x-elemento-nav href="#" color="text-red-800">
+    <x-elemento-nav href="{{ route('project.hazard.index', ['id' => $project->id, 'version' => $version->id]) }}" color="text-blue-800">
         Software Hazards
     </x-elemento-nav>
     <x-elemento-nav href="#" color="text-red-800">

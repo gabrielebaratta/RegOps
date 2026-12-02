@@ -1,4 +1,5 @@
-FROM php:8.4.2-fpm
+# Utilizza Apache con PHP integrato tramite mod_php, sostituendo PHP-FPM
+FROM php:8.4.2-apache
 
 # Aggiorna apt e installa le dipendenze necessarie per Laravel
 RUN apt-get update && apt-get install -y \
@@ -41,5 +42,12 @@ RUN npm install
 # Imposta i permessi per la cartella
 RUN chown -R www-data:www-data /var/www/html
 
-# Avvia PHP-FPM
-CMD ["php-fpm"]
+# Ho configurato Apache abilitando i moduli rewrite e headers
+# disabilitando il virtual host predefinito e attivando quello di RegOps
+COPY apache.conf /etc/apache2/sites-available/regops.conf
+RUN a2enmod rewrite headers \
+    && a2dissite 000-default \
+    && a2ensite regops
+
+# Avvia Apache in primo piano
+CMD ["apache2-foreground"]

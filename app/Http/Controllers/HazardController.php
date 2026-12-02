@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Hazard;
+use App\Models\Project;
 use Illuminate\Http\Request;
 
 class HazardController extends Controller
@@ -10,9 +11,22 @@ class HazardController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($id, $version, Request $request)
     {
-        //
+        $user = $request->user();
+        $project = Project::where('id', $id)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('team', function ($query) use ($user) {
+                        $query->where('email', $user->email);
+                    });
+            })
+            ->firstOrFail();
+
+        $version = $project->version()->findOrFail($version);
+        $hazards = $version->hazard()->orderBy('progressive_id')->get();
+
+        return view('projects.project-hazard-index', compact('project', 'version', 'hazards'));
     }
 
     /**
