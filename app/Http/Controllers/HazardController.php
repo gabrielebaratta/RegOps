@@ -8,12 +8,19 @@ use Illuminate\Http\Request;
 
 class HazardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+   /**
+     * Recupera e visualizza i rischi software associati
+     * a una specifica versione del progetto.
      */
     public function index($id, $version, Request $request)
     {
+        /**Recupera l'utente autenticato */ 
+        
         $user = $request->user();
+          /**
+     * Recupera e visualizza i rischi software associati
+     * a una specifica versione del progetto.
+     */
         $project = Project::where('id', $id)
             ->where(function ($query) use ($user) {
                 $query->where('user_id', $user->id)

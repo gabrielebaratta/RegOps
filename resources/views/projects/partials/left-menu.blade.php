@@ -1,9 +1,10 @@
 <div class="p-4 mb-4 bg-white shadow sm:rounded-lg">
     <h2 class="text-2xl mb-2">{{$project->name}}</h2>
     <div class="w-full block">
-        <x-elemento-nav href="#" color="text-blue-800">
+        <button type="button" class="pl-6 w-full block py-2 text-start text-blue-800 hover:font-bold hover:bg-gray-50"
+                x-data @click.stop="document.getElementById('project-version-selector').focus(); document.getElementById('project-version-selector').click()">
             Selected version: {{$version->name}}
-        </x-elemento-nav>
+        </button>
         <x-elemento-nav href="{{route('project.software.system', [$project->id])}}" color="text-blue-800">
             Software System
         </x-elemento-nav>

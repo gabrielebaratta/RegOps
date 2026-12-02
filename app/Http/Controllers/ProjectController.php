@@ -74,10 +74,10 @@ class ProjectController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, $version = null): View
+    public function show(Request $request, $id, $version = null): View
     {
         $user = $request->user();
-        $project = Project::where('id', $request->id)
+        $project = Project::where('id', $id)
             ->where(function ($query) use ($user) {
                 $query->where('user_id', $user->id)
                       ->orWhereHas('team', function ($query) use ($user) {
@@ -86,9 +86,9 @@ class ProjectController extends Controller
             })
             ->firstOrFail();
 
-        if (!is_null($version)) {
-            $version = $project->version()->findOrFail($version);
-        }
+        $version = is_null($version)
+            ? $project->version()->latest()->firstOrFail()
+            : $project->version()->findOrFail($version);
 
         return view('projects.project-show', [
             'project' => $project,
